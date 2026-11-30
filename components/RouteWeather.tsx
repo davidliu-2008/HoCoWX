@@ -105,7 +105,7 @@ export function RouteWeather({ district }: { district: District }) {
       group.clearLayers();
       result?.segments.forEach((segment, i) => {
         const detail = document.createElement("div");
-        detail.textContent = `Stretch ${i + 1} · Around ${time.format(new Date(segment.time))} ET. ${segment.forecast ? segment.forecast + ". " : ""}${segment.message}`;
+        detail.textContent = `Stretch ${i + 1} · Around ${time.format(new Date(segment.time))} ET. ${segment.message}${segment.forecast ? " Forecast: " + segment.forecast + "." : ""}`;
         L.polyline(segment.path.map(mapPoint), { color: colors[segment.level], weight: 7, dashArray: segment.level === "unknown" ? "7 7" : undefined }).bindPopup(detail).addTo(group);
       });
       [start, destination].forEach((pin, i) => pin && L.circleMarker(mapPoint(pin), {
@@ -187,8 +187,8 @@ export function RouteWeather({ district }: { district: District }) {
           <ol className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {result.segments.map((segment, i) => <li key={i} className="rounded-md border border-slate-200 p-3 text-sm">
               <p className="font-bold" style={{ color: colors[segment.level] }}>Stretch {i + 1} · Sample at {time.format(new Date(segment.time))} ET</p>
-              {segment.forecast && <p className="mt-1 font-semibold">{segment.forecast}</p>}
-              <p className="mt-1 text-slate-700">{segment.message}</p>
+              <p className="mt-1 font-semibold text-ink">{segment.message}</p>
+              {segment.forecast && <p className="mt-1 text-slate-600">Forecast: {segment.forecast}</p>}
             </li>)}
           </ol>
         </div>

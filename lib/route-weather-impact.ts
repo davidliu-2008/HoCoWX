@@ -1,13 +1,16 @@
 export function routeWeatherImpact(forecast: string | null) {
-  if (!forecast) return { level: "unknown", message: "Forecast unavailable at one or more sampled points." } as const;
+  if (!forecast?.trim()) return { level: "unknown", message: "Check local conditions before leaving. We couldn't assess this whole stretch." } as const;
+  if (/\bflood(?:ing)?\b/i.test(forecast)) {
+    return { level: "caution", message: "Turn around if you encounter a flooded road." } as const;
+  }
   if (/freezing (?:rain|drizzle)|ice pellets|snow|sleet|\bice\b/i.test(forecast)) {
-    return { level: "caution", message: "Roads could become slippery." } as const;
+    return { level: "caution", message: "Allow extra time, slow down, and leave more room to stop if roads get slick." } as const;
   }
   if (/thunderstorm|heavy rain|fog/i.test(forecast)) {
-    return { level: "caution", message: "Visibility could drop and travel may slow." } as const;
+    return { level: "caution", message: "Slow down and leave more space if you can't see as far ahead." } as const;
   }
-  if (/rain|showers|drizzle/i.test(forecast)) return { level: "wet", message: "Roads could be wet." } as const;
-  return { level: "normal", message: "No travel hazard identified in the sampled forecast." } as const;
+  if (/rain|showers|drizzle/i.test(forecast)) return { level: "wet", message: "If it rains, leave extra room to stop behind the driver ahead." } as const;
+  return { level: "normal", message: "No weather-related change to your drive is indicated at the sampled points." } as const;
 }
 
 export function mostRelevantRouteSample<T extends { forecast: string | null }>(samples: T[]) {
