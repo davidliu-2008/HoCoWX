@@ -615,12 +615,6 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
           <PredictionCard prediction={prediction} />
         </div>
         <WeatherCard weather={weather} county={district.county} />
-        <section aria-labelledby="dashboard-commute-heading" className="my-4 flex flex-col gap-4 rounded-lg bg-ice p-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-          <h2 id="dashboard-commute-heading" className="text-xl font-bold text-ink">What does this mean for your commute?</h2>
-          <Link href={`/commute?county=${encodeURIComponent(district.slug)}`} className="inline-flex min-h-11 items-center gap-2 self-start rounded-md bg-navy px-4 py-2 text-sm font-semibold text-white hover:bg-ink sm:shrink-0 sm:self-center">
-            Check your commute <ArrowRight aria-hidden="true" className="h-4 w-4 shrink-0" />
-          </Link>
-        </section>
         {weather.ok ? <HourlyTimeline weather={weather.data} /> : null}
         {weather.ok ? <FiveDaySchoolOutlook weather={weather.data} /> : null}
         </div>
