@@ -42,14 +42,27 @@ export async function POST(request: Request) {
   }
 
   const router = process.env.OSRM_BASE_URL || (process.env.NODE_ENV === "development" ? "https://router.project-osrm.org" : "");
-  if (!router) return NextResponse.json({ error: "Driving routes are not available yet. You can still use the county commute forecast below." }, { status: 503 });
+  const hostedKey = process.env.ORS_API_KEY;
+  if (!router && !hostedKey) return NextResponse.json({ error: "Driving routes are not available yet. You can still use the county commute forecast below." }, { status: 503 });
   try {
     const coordinates = [start, end].map((point) => point.map((part) => part.toFixed(5)).join(",")).join(";");
-    const response = await fetch(`${router.replace(/\/$/, "")}/route/v1/driving/${coordinates}?overview=full&geometries=geojson&annotations=duration&generate_hints=false`, {
-      cache: "no-store", signal: AbortSignal.timeout(8000)
-    });
+    const options = { cache: "no-store" as const, signal: AbortSignal.timeout(8000) };
+    const useHosted = Boolean(hostedKey && !process.env.OSRM_BASE_URL);
+    const response = useHosted
+      ? await fetch("https://api.heigit.org/openrouteservice/v2/directions/driving-car/geojson", {
+          ...options,
+          method: "POST",
+          headers: { Authorization: hostedKey!, "Content-Type": "application/json" },
+          body: JSON.stringify({ coordinates: [start, end], instructions: false })
+        })
+      : await fetch(`${router.replace(/\/$/, "")}/route/v1/driving/${coordinates}?overview=full&geometries=geojson&annotations=duration&generate_hints=false`, options);
+    if (response.status === 429) return NextResponse.json({ error: "Route checking is busy. Try again later or use the county outlook below." }, { status: 503 });
     if (!response.ok) throw new Error("Route unavailable");
-    const route: Route | undefined = (await response.json()).routes?.[0];
+    const payload = await response.json();
+    const hostedRoute = useHosted ? payload.features?.[0] : undefined;
+    const route: Route | undefined = useHosted
+      ? hostedRoute && { geometry: hostedRoute.geometry, duration: hostedRoute.properties?.summary?.duration, distance: hostedRoute.properties?.summary?.distance }
+      : payload.routes?.[0];
     const path = route?.geometry.coordinates;
     if (!route || !path || path.length < 2 || !Number.isFinite(route.duration) || !Number.isFinite(route.distance)) throw new Error("Route unavailable");
     const cumulative = [0];
@@ -82,7 +95,7 @@ export async function POST(request: Request) {
       const sample = mostRelevantRouteSample(samples);
       return { path: path.slice(start, end + 1), ...sample, ...routeWeatherImpact(sample.forecast) };
     }));
-    return NextResponse.json({ segments, minutes: Math.max(1, Math.round(route.duration / 60)) });
+    return NextResponse.json({ segments, minutes: Math.max(1, Math.round(route.duration / 60)), ...(useHosted ? { provider: "openrouteservice" } : {}) });
   } catch {
     return NextResponse.json({ error: "A driving route could not be loaded. Move the pins closer to the road and try again." }, { status: 502 });
   }

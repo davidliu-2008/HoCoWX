@@ -6,7 +6,7 @@ import "leaflet/dist/leaflet.css";
 
 type Point = [number, number];
 type Segment = { path: Point[]; time: string; forecast: string | null; message: string; level: "normal" | "wet" | "caution" | "unknown" };
-type Result = { minutes: number; segments: Segment[] };
+type Result = { minutes: number; segments: Segment[]; provider?: "openrouteservice" };
 const colors = { normal: "#176946", wet: "#2159ba", caution: "#a74b05", unknown: "#626c79" };
 const forecastLabels = { normal: "No hazard identified", wet: "Wet roads possible", caution: "Travel impacts possible", unknown: "Forecast unavailable" };
 const mapPoint = ([lon, lat]: Point): Point => [lat, lon];
@@ -171,11 +171,13 @@ export function RouteWeather({ district }: { district: District }) {
         {start && destination ? "Start and destination set." : start ? "Choose a school or drop a destination pin." : "Drop a starting pin on the map."}
       </p>
       {schoolError && <p className="mt-2 text-sm text-slate-600">School labels are unavailable. You can still drop pins on the map.</p>}
+      <p className="mt-2 text-xs text-slate-600">Route checks send your two pins to a routing provider. You can use a nearby landmark instead of a home address.</p>
       {error && <p role="alert" className="mt-3 text-sm text-red-800">{error}</p>}
       {result && (
         <div className="mt-4">
           <p className="font-semibold text-ink">About {result.minutes} min driving</p>
           <p className="mt-1 text-sm text-slate-600">Hourly forecasts sampled at estimated travel times. Not live traffic, pavement conditions, or confirmed closures.</p>
+          {result.provider === "openrouteservice" && <p className="mt-1 text-xs text-slate-600">Routing by <a className="underline" href="https://openrouteservice.org/">openrouteservice</a> (HeiGIT), map data © OpenStreetMap contributors.</p>}
           <ul aria-label="Route forecast colors" className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-sm text-slate-700">
             {[...new Set(result.segments.map(({ level }) => level))].map((level) => (
               <li key={level} className="flex items-center gap-2">
