@@ -16,7 +16,7 @@ export default async function CommutePage({ searchParams }: { searchParams: Prom
   return (
     <main id="main-content" tabIndex={-1} className="integrated-page min-h-screen w-full pb-8">
       <PageTabs active="commute" routeCounty={initialCounty} />
-      <PageHero title="Your school commute, at a glance." description={routeWeatherEnabled ? "Check weather along your drive or see the morning and afternoon outlook for your county." : "See the morning and afternoon school travel outlook for your county."} />
+      <PageHero title="Your school commute" description={routeWeatherEnabled ? "Check weather along your drive or see the morning and afternoon outlook for your county." : "See the morning and afternoon school travel outlook for your county."} />
       <section className="page-content page-section">
         <CommutePlanner districts={marylandDistricts} initialCounty={initialCounty} routeWeatherEnabled={routeWeatherEnabled} />
       </section>

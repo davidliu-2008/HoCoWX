@@ -157,12 +157,6 @@ export function RouteWeather({ district }: { district: District }) {
       </label>
       <div className="mt-4 grid gap-3 sm:grid-cols-2">
         <div className="flex flex-wrap items-end gap-3">
-          <button type="button" disabled={!ready || busy || Boolean(start && destination)} onClick={() => {
-            const center = map.current?.getCenter();
-            if (center) setPins([...pins, [center.lng, center.lat]]);
-          }} className="min-h-11 rounded-md border border-slate-300 px-3 text-sm font-semibold disabled:opacity-50">
-            {start && destination ? "Route endpoints set" : start ? "Set destination at map center" : "Set start at map center"}
-          </button>
           <button type="button" disabled={(!start && !destination) || busy} onClick={() => { setPins([]); setSchoolId(""); setResult(null); setError(""); }} className="min-h-11 px-2 text-sm font-semibold underline disabled:opacity-50">Clear route</button>
         </div>
         <div className="flex flex-wrap items-end gap-3 sm:justify-end">
@@ -181,7 +175,7 @@ export function RouteWeather({ district }: { district: District }) {
       {result && (
         <div className="mt-4">
           <p className="font-semibold text-ink">About {result.minutes} min driving</p>
-          <p className="mt-1 text-sm text-slate-600">Forecasts sampled along the route, not live road conditions or confirmed closures.</p>
+          <p className="mt-1 text-sm text-slate-600">Hourly forecasts sampled at estimated travel times. Not live traffic, pavement conditions, or confirmed closures.</p>
           <ul aria-label="Route forecast colors" className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-sm text-slate-700">
             {[...new Set(result.segments.map(({ level }) => level))].map((level) => (
               <li key={level} className="flex items-center gap-2">
@@ -192,7 +186,7 @@ export function RouteWeather({ district }: { district: District }) {
           </ul>
           <ol className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {result.segments.map((segment, i) => <li key={i} className="rounded-md border border-slate-200 p-3 text-sm">
-              <p className="font-bold" style={{ color: colors[segment.level] }}>Stretch {i + 1} · Around {time.format(new Date(segment.time))} ET</p>
+              <p className="font-bold" style={{ color: colors[segment.level] }}>Stretch {i + 1} · Sample at {time.format(new Date(segment.time))} ET</p>
               {segment.forecast && <p className="mt-1 font-semibold">{segment.forecast}</p>}
               <p className="mt-1 text-slate-700">{segment.message}</p>
             </li>)}

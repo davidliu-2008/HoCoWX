@@ -1,0 +1,26 @@
+import { strict as assert } from "node:assert";
+import { test } from "node:test";
+import { cumulativeDriveTimes, mostRelevantRouteSample, routeWeatherImpact } from "./route-weather-impact";
+
+test("distinguishes ordinary rain from freezing rain and heavy rain", () => {
+  assert.equal(routeWeatherImpact("Chance Rain Showers").level, "wet");
+  assert.equal(routeWeatherImpact("Chance Freezing Rain").level, "caution");
+  assert.equal(routeWeatherImpact("Heavy Rain").level, "caution");
+});
+
+test("caution wins when either sampled point shows a hazard", () => {
+  const samples = [{ forecast: "Sunny" }, { forecast: "Sleet" }];
+  assert.equal(mostRelevantRouteSample(samples), samples[1]);
+  assert.equal(mostRelevantRouteSample([{ forecast: null }, samples[1]]), samples[1]);
+});
+
+test("missing coverage is not labeled clear", () => {
+  assert.equal(routeWeatherImpact(mostRelevantRouteSample([{ forecast: "Sunny" }, { forecast: null }]).forecast).level, "unknown");
+});
+
+test("uses uneven driving times only for aligned, valid route edge data", () => {
+  assert.deepEqual(cumulativeDriveTimes(3, [10, 50, 20]), [0, 10, 60, 80]);
+  assert.equal(cumulativeDriveTimes(2, [10]), null);
+  assert.equal(cumulativeDriveTimes(2, [10, -1]), null);
+  assert.equal(cumulativeDriveTimes(2, [0, 0]), null);
+});
