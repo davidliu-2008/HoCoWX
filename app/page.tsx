@@ -576,8 +576,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
             <p className="mt-3 max-w-2xl text-base leading-6 text-blue-100 sm:mt-4 sm:text-lg sm:leading-8 md:text-xl">
               Local weather and school operations for the Maryland community.
             </p>
-            <Link href={weather.ok && weather.data.hourlyForecast.length > 0 ? "#hourly-forecast" : "#today"} className="mt-4 inline-flex min-h-12 items-center gap-2 rounded-md bg-white px-5 py-3 font-bold text-navy transition hover:bg-blue-50 sm:mt-7">
-              {weather.ok && weather.data.hourlyForecast.length > 0 ? "View hourly forecast" : "View dashboard details"} <ArrowRight aria-hidden="true" className="h-4 w-4" />
+            <Link href={`/commute?county=${encodeURIComponent(district.slug)}`} className="mt-4 inline-flex min-h-12 items-center gap-2 rounded-md bg-white px-5 py-3 font-bold text-navy transition hover:bg-blue-50 sm:mt-7">
+              Check your commute <ArrowRight aria-hidden="true" className="h-4 w-4" />
             </Link>
           </div>
           <div key={district.slug} className="county-data-in grid grid-cols-2 gap-6 pt-3 lg:ml-6 lg:pl-10 lg:pr-8 lg:pt-0 xl:ml-10 xl:pl-12 xl:pr-12">
@@ -616,10 +616,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
         </div>
         <WeatherCard weather={weather} county={district.county} />
         <section aria-labelledby="dashboard-commute-heading" className="my-4 flex flex-col gap-4 rounded-lg bg-ice p-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-          <div>
-            <h2 id="dashboard-commute-heading" className="text-xl font-bold text-ink">What does this mean for your commute?</h2>
-            <p className="mt-1 text-sm leading-6 text-slate-700">See how weather in {district.county} could affect your trip to or from school.</p>
-          </div>
+          <h2 id="dashboard-commute-heading" className="text-xl font-bold text-ink">What does this mean for your commute?</h2>
           <Link href={`/commute?county=${encodeURIComponent(district.slug)}`} className="inline-flex min-h-11 items-center gap-2 self-start rounded-md bg-navy px-4 py-2 text-sm font-semibold text-white hover:bg-ink sm:shrink-0 sm:self-center">
             Check your commute <ArrowRight aria-hidden="true" className="h-4 w-4 shrink-0" />
           </Link>
