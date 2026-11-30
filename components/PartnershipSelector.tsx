@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 
 type Partnership = {
   id: string;
@@ -76,8 +77,8 @@ export function PartnershipSelector({ homepage = false }: { homepage?: boolean }
       {visiblePartners.map((partner) => <PartnershipRow key={partner.id} partner={partner} />)}
       {homepage ? (
         <div className="pt-3 text-center">
-          <Link href="/partnerships" className="inline-flex min-h-12 items-center bg-navy px-6 py-3 font-bold text-white transition hover:bg-blue-900">
-            Explore all partnerships
+          <Link href="/partnerships" className="inline-flex min-h-11 items-center gap-2 rounded-md bg-navy px-4 py-2 text-sm font-semibold text-white hover:bg-ink">
+            Explore all partnerships <ArrowRight aria-hidden="true" className="h-4 w-4 shrink-0" />
           </Link>
         </div>
       ) : null}
