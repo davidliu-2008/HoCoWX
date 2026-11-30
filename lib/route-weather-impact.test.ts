@@ -10,10 +10,11 @@ test("distinguishes ordinary rain from freezing rain and heavy rain", () => {
 
 test("leads with condition-specific driving guidance without asserting a hazard is present", () => {
   assert.match(routeWeatherImpact("Chance Rain Showers").message, /If it rains, leave extra room to stop/);
-  assert.match(routeWeatherImpact("Freezing Rain").message, /if roads get slick/);
-  assert.match(routeWeatherImpact("Areas Of Fog").message, /if you can't see as far ahead/);
+  assert.match(routeWeatherImpact("Freezing Rain").message, /If roads get slick/);
+  assert.match(routeWeatherImpact("Areas Of Fog").message, /If visibility drops/);
   assert.match(routeWeatherImpact("Flooding").message, /Turn around if you encounter/);
-  assert.match(routeWeatherImpact(" ").message, /couldn't assess/);
+  assert.match(routeWeatherImpact(" ").message, /Forecast incomplete/);
+  assert.equal(routeWeatherImpact("Sunny").message, "No major travel impacts expected.");
 });
 
 test("caution wins when either sampled point shows a hazard", () => {

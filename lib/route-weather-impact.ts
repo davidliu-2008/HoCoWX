@@ -1,16 +1,16 @@
 export function routeWeatherImpact(forecast: string | null) {
-  if (!forecast?.trim()) return { level: "unknown", message: "Check local conditions before leaving. We couldn't assess this whole stretch." } as const;
+  if (!forecast?.trim()) return { level: "unknown", message: "Forecast incomplete. Check local conditions." } as const;
   if (/\bflood(?:ing)?\b/i.test(forecast)) {
     return { level: "caution", message: "Turn around if you encounter a flooded road." } as const;
   }
   if (/freezing (?:rain|drizzle)|ice pellets|snow|sleet|\bice\b/i.test(forecast)) {
-    return { level: "caution", message: "Allow extra time, slow down, and leave more room to stop if roads get slick." } as const;
+    return { level: "caution", message: "If roads get slick, slow down and leave extra room." } as const;
   }
   if (/thunderstorm|heavy rain|fog/i.test(forecast)) {
-    return { level: "caution", message: "Slow down and leave more space if you can't see as far ahead." } as const;
+    return { level: "caution", message: "If visibility drops, slow down and leave extra room." } as const;
   }
-  if (/rain|showers|drizzle/i.test(forecast)) return { level: "wet", message: "If it rains, leave extra room to stop behind the driver ahead." } as const;
-  return { level: "normal", message: "No weather-related change to your drive is indicated at the sampled points." } as const;
+  if (/rain|showers|drizzle/i.test(forecast)) return { level: "wet", message: "If it rains, leave extra room to stop." } as const;
+  return { level: "normal", message: "No major travel impacts expected." } as const;
 }
 
 export function mostRelevantRouteSample<T extends { forecast: string | null }>(samples: T[]) {
