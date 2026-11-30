@@ -3,8 +3,9 @@
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AlertTriangle, Check, CloudRain, ExternalLink, LoaderCircle, MapPin, School, Wind } from "lucide-react";
+import { RouteWeather } from "@/components/RouteWeather";
 
-type DistrictOption = { slug: string; county: string };
+type DistrictOption = { slug: string; county: string; latitude: number; longitude: number };
 type CommuteWindow = "morning" | "afternoon";
 type CommuteData = {
   county: string;
@@ -31,9 +32,10 @@ const COUNTY_STORAGE_KEY = "hocowx-county";
 
 const commuteTime = new Intl.DateTimeFormat("en-US", { hour: "numeric", timeZone: "America/New_York" });
 
-export function CommutePlanner({ districts, initialCounty }: { districts: DistrictOption[]; initialCounty?: string }) {
+export function CommutePlanner({ districts, initialCounty, routeWeatherEnabled }: { districts: DistrictOption[]; initialCounty?: string; routeWeatherEnabled: boolean }) {
   const router = useRouter();
   const [county, setCounty] = useState(initialCounty ?? "howard");
+  const selectedDistrict = districts.find(({ slug }) => slug === county);
   const [window, setWindow] = useState<CommuteWindow>("morning");
   const [data, setData] = useState<CommuteData | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -104,6 +106,8 @@ export function CommutePlanner({ districts, initialCounty }: { districts: Distri
         </fieldset>
         <p className="flex items-center gap-2 text-xs leading-5 text-slate-500 lg:col-span-2"><Check className="h-4 w-4 text-emerald-600" />Your selection is saved only in this browser. No account or precise address is used.</p>
       </section>
+
+      {ready && routeWeatherEnabled && selectedDistrict && <RouteWeather key={county} district={selectedDistrict} />}
 
       {loading ? (
         <div role="status" className="flex min-h-72 items-center justify-center rounded-lg bg-white"><LoaderCircle aria-hidden="true" className="h-7 w-7 animate-spin text-bay" /><span className="ml-3 font-semibold text-slate-600">Loading your commute outlook…</span></div>

@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { CommutePlanner } from "@/components/CommutePlanner";
-import { RouteWeather } from "@/components/RouteWeather";
 import { PageTabs } from "@/components/PageTabs";
 import { PageHero } from "@/components/PageHero";
 import { marylandDistricts } from "@/lib/maryland-districts";
@@ -19,8 +18,7 @@ export default async function CommutePage({ searchParams }: { searchParams: Prom
       <PageTabs active="commute" routeCounty={initialCounty} />
       <PageHero title="Your school commute, at a glance." description={routeWeatherEnabled ? "Check weather along your drive or see the morning and afternoon outlook for your county." : "See the morning and afternoon school travel outlook for your county."} />
       <section className="page-content page-section">
-        {routeWeatherEnabled && <RouteWeather />}
-        <CommutePlanner districts={marylandDistricts.map(({ slug, county }) => ({ slug, county }))} initialCounty={initialCounty} />
+        <CommutePlanner districts={marylandDistricts} initialCounty={initialCounty} routeWeatherEnabled={routeWeatherEnabled} />
       </section>
     </main>
   );
