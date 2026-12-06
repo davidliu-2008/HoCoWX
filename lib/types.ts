@@ -89,6 +89,7 @@ export type PredictionResult = {
   topFactors: string[];
   scoreBreakdown: PredictionFactor[];
   morningCommuteRisk: {
+    available?: boolean;
     label: "Low" | "Medium" | "High";
     score: number;
     factors: string[];

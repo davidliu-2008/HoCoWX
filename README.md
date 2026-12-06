@@ -71,6 +71,19 @@ The secret key must never use a `NEXT_PUBLIC_` prefix. Older Supabase projects c
 `SUPABASE_SERVICE_ROLE_KEY` instead. Without these variables, predictions still work normally; the archival step is
 skipped.
 
+For retrospective evaluation, export the `impact_prediction_runs` and
+`impact_outcomes` rows as JSON arrays and run
+`node scripts/backtest.mjs forecast-runs.json official-outcomes.json`.
+It uses the last forecast issued before the target date in Maryland for each
+model version and district-day, rejects weather fetched after issuance, and
+requires a sourced official outcome. It reports exact matches, an always-normal
+baseline, disruption hits/misses/false alarms, and abstentions. Compare versions
+on the same district-days and include ordinary school days, not just storms.
+This is a retrospective scorecard, not a probability calibration or proof of
+model skill. Verify that each forecast actually covers its assigned target date
+and that outcomes exclude holidays and non-weather changes before interpreting
+the results.
+
 ## API Routes
 
 - `/api/hcpss-status` fetches and parses the official HCPSS status page.

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { AlertTriangle, Check, CloudRain, ExternalLink, LoaderCircle, MapPin, School, Wind } from "lucide-react";
+import { AlertTriangle, CloudRain, ExternalLink, LoaderCircle, MapPin, School, Wind } from "lucide-react";
 import { RouteWeather } from "@/components/RouteWeather";
 
 type DistrictOption = { slug: string; county: string; latitude: number; longitude: number };
@@ -87,13 +87,19 @@ export function CommutePlanner({ districts, initialCounty, routeWeatherEnabled }
 
   return (
     <div className="space-y-5">
-      <section className="grid gap-5 rounded-lg bg-white p-5 shadow-panel sm:p-7 lg:grid-cols-[1fr_0.72fr]">
+      <section className="max-w-lg">
         <label className="block">
           <span className="mb-2 block text-sm font-bold text-ink">Maryland county</span>
           <select value={county} onChange={(event) => changeCounty(event.target.value)} className="min-h-12 w-full rounded-md border border-blue-200 bg-white px-4 text-base text-ink outline-none focus:border-bay focus:ring-2 focus:ring-blue-100">
             {districts.map((district) => <option key={district.slug} value={district.slug}>{district.county}</option>)}
           </select>
         </label>
+      </section>
+
+      {ready && routeWeatherEnabled && selectedDistrict && <RouteWeather key={county} district={selectedDistrict} />}
+
+      <section aria-labelledby="county-outlook-heading" className="max-w-lg pt-2">
+        <h2 id="county-outlook-heading" className="mb-3 text-2xl font-bold text-ink">County commute outlook</h2>
         <fieldset>
           <legend className="mb-2 text-sm font-bold text-ink">Commute window</legend>
           <div className="grid grid-cols-2 rounded-md bg-blue-50 p-1">
@@ -104,10 +110,7 @@ export function CommutePlanner({ districts, initialCounty, routeWeatherEnabled }
             ))}
           </div>
         </fieldset>
-        <p className="flex items-center gap-2 text-xs leading-5 text-slate-500 lg:col-span-2"><Check className="h-4 w-4 text-emerald-600" />Your selection is saved only in this browser. No account or precise address is used.</p>
       </section>
-
-      {ready && routeWeatherEnabled && selectedDistrict && <RouteWeather key={county} district={selectedDistrict} />}
 
       {loading ? (
         <div role="status" className="flex min-h-72 items-center justify-center rounded-lg bg-white"><LoaderCircle aria-hidden="true" className="h-7 w-7 animate-spin text-bay" /><span className="ml-3 font-semibold text-slate-600">Loading your commute outlook…</span></div>

@@ -38,6 +38,22 @@ const baseWeather: WeatherSummary = {
 };
 
 describe("createPrediction", () => {
+  it("does not infer winter storm timing from the time the model ran", () => {
+    const weather = { ...baseWeather, morningForecast: "Freezing rain before 9 AM." };
+    const morning = createPrediction({ weather, now: new Date("2026-05-17T08:00:00-04:00") });
+    const afternoon = createPrediction({ weather, now: new Date("2026-05-17T16:00:00-04:00") });
+    assert.equal(morning.confidence, afternoon.confidence);
+  });
+
+  it("uses the target weekday rather than a snowy hour on the issue date", () => {
+    const now = new Date("2026-05-18T06:00:00-04:00");
+    const today = { ...baseWeather.hourlyForecast[0], time: "2026-05-18T06:00:00-04:00", shortForecast: "Snow" };
+    const tomorrow = { ...today, time: "2026-05-19T06:00:00-04:00", shortForecast: "Sunny" };
+    assert.equal(createPrediction({ weather: { ...baseWeather, hourlyForecast: [today] }, now }).morningCommuteRisk.available, false);
+    const { morningCommuteRisk } = createPrediction({ weather: { ...baseWeather, hourlyForecast: [today, tomorrow] }, now });
+    assert.equal(morningCommuteRisk.available, true);
+    assert.equal(morningCommuteRisk.label, "Low");
+  });
   it("keeps ordinary rain low risk even with high precipitation chances and gusts", () => {
     const result = createPrediction({
       weather: {

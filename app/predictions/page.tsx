@@ -47,7 +47,7 @@ export default async function PredictionsPage({ searchParams }: { searchParams: 
   const district = getMarylandDistrict(requestedCounty) ?? getMarylandDistrict("howard")!;
 
   try {
-    const weather = await getWeatherSummary({ latitude: district.latitude, longitude: district.longitude, location: district.county });
+    const weather = await getWeatherSummary({ latitude: district.latitude, longitude: district.longitude, location: district.county, forecastHours: 96 });
     const run = await createStoredImpactPrediction({
       weather,
       districtSlug: district.slug,
@@ -101,7 +101,7 @@ export default async function PredictionsPage({ searchParams }: { searchParams: 
                 <p className="text-sm font-bold uppercase tracking-wide text-slate-500">Model outputs</p>
                 <div className="mt-5 grid gap-5 md:grid-cols-2 2xl:grid-cols-1">
                   <ScoreBar label="Impact score" score={prediction.confidence} note={prediction.riskLevel} />
-                  <ScoreBar label="Morning commute" score={prediction.morningCommuteRisk.score} note={prediction.morningCommuteRisk.label} />
+                  {prediction.morningCommuteRisk.available !== false && <ScoreBar label="Morning commute" score={prediction.morningCommuteRisk.score} note={prediction.morningCommuteRisk.label} />}
                 </div>
                 <p className="mt-6 border-t border-slate-200 pt-5 text-sm leading-6 text-slate-600">These scores summarize forecast hazards on a scale of 0 to 100. They are not probabilities of a delay or closure.</p>
               </div>
@@ -125,10 +125,10 @@ export default async function PredictionsPage({ searchParams }: { searchParams: 
             <div className="bg-blue-50/55 p-6 sm:p-8">
               <p className="text-sm font-bold uppercase tracking-wide text-bay">Morning commute</p>
               <h2 className="mt-2 text-3xl font-black text-ink">5 AM–9 AM risk</h2>
-              <div className="mt-6">
+              {prediction.morningCommuteRisk.available === false ? <p className="mt-4 text-slate-700">{prediction.morningCommuteRisk.explanation}</p> : <div className="mt-6">
                 <div className="flex flex-wrap items-center justify-between gap-3"><span className={`px-3 py-1.5 text-sm font-bold ${badgeClass(prediction.morningCommuteRisk.label)}`}>{prediction.morningCommuteRisk.label}</span><strong className="text-3xl text-ink">{prediction.morningCommuteRisk.score}/100</strong></div>
                 <ul className="mt-6 divide-y divide-blue-100">{prediction.morningCommuteRisk.factors.map((factor) => <li key={factor} className="py-3 text-sm leading-6 text-slate-700">{factor}</li>)}</ul>
-              </div>
+              </div>}
             </div>
           </section>
 
@@ -142,7 +142,7 @@ export default async function PredictionsPage({ searchParams }: { searchParams: 
               <div className="mt-10 grid gap-px overflow-hidden bg-blue-100 md:grid-cols-2 xl:grid-cols-4">
                 <MethodStep label="Inputs" title="Forecast evidence">Official alerts, temperature, precipitation type and chance, snow, ice, wind, and hourly timing.</MethodStep>
                 <MethodStep label="Scoring" title="Weighted impacts">Ice and warning-level hazards carry the most weight. Snow, cold, wind, and precipitation add risk in smaller increments.</MethodStep>
-                <MethodStep label="Timing" title="School travel window">Conditions from 5–9 AM receive extra attention. Later arrival or improving conditions can reduce the score.</MethodStep>
+                <MethodStep label="Timing" title="School travel window">The morning commute assessment checks hourly forecasts from 5–9 AM Eastern.</MethodStep>
                 <MethodStep label="Output" title="Operations range">The final 0–100 score maps to normal operations, monitoring, delay, early dismissal, or closure ranges.</MethodStep>
               </div>
             </div>
@@ -151,7 +151,7 @@ export default async function PredictionsPage({ searchParams }: { searchParams: 
           <section className="bg-white page-band">
             <div className="mx-auto max-w-[1400px] text-center">
               <h2 className="text-3xl font-black text-ink sm:text-4xl">2026 Predictions</h2>
-              <p className="mx-auto mt-4 max-w-3xl text-base leading-7 text-slate-600">Each prediction is based on forecast weather conditions and their expected effect on school travel and operations. Final decisions are made by the school district.</p>
+              <p className="mx-auto mt-4 max-w-3xl text-base leading-7 text-slate-600">Selected past calls and their recorded outcomes. This is not an accuracy rate or a record of every school day. Final decisions are made by the school district.</p>
 
               <div className="mt-10 overflow-hidden bg-blue-50/60 text-center">
                 <div className="hidden grid-cols-[1.05fr_1fr_0.8fr_1fr] gap-4 px-5 py-3 text-xs font-bold uppercase tracking-wide text-slate-500 md:grid">

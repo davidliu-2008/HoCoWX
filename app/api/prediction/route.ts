@@ -10,7 +10,8 @@ export async function GET(request: Request) {
     const weather = await getWeatherSummary({
       latitude: district.latitude,
       longitude: district.longitude,
-      location: district.county
+      location: district.county,
+      forecastHours: 96
     });
     const run = await createStoredImpactPrediction({
       weather,

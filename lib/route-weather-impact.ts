@@ -3,6 +3,12 @@ export function routeWeatherImpact(forecast: string | null) {
   if (/\bflood(?:ing)?\b/i.test(forecast)) {
     return { level: "caution", message: "Turn around if you encounter a flooded road." } as const;
   }
+  if (/\b(?:freezing fog|blowing snow)\b/i.test(forecast)) {
+    return { level: "caution", message: "Expect possible slick spots and poor visibility. Slow down if conditions worsen." } as const;
+  }
+  if (/\b(?:very windy|strong winds?|damaging winds?|wind gusts?)\b/i.test(forecast)) {
+    return { level: "caution", message: "Gusts could push your vehicle sideways. Slow down if steering feels harder." } as const;
+  }
   if (/freezing (?:rain|drizzle)|ice pellets|snow|sleet|\bice\b/i.test(forecast)) {
     return { level: "caution", message: "If roads get slick, slow down and leave extra room." } as const;
   }

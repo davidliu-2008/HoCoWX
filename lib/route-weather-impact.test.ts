@@ -6,6 +6,9 @@ test("distinguishes ordinary rain from freezing rain and heavy rain", () => {
   assert.equal(routeWeatherImpact("Chance Rain Showers").level, "wet");
   assert.equal(routeWeatherImpact("Chance Freezing Rain").level, "caution");
   assert.equal(routeWeatherImpact("Heavy Rain").level, "caution");
+  assert.equal(routeWeatherImpact("Freezing Fog").level, "caution");
+  assert.match(routeWeatherImpact("Blowing Snow").message, /slick spots and poor visibility/);
+  assert.equal(routeWeatherImpact("Very Windy").level, "caution");
 });
 
 test("leads with condition-specific driving guidance without asserting a hazard is present", () => {

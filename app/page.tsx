@@ -534,7 +534,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
         fetchedAt: operation.checkedAt
       } satisfies HcpssStatus;
     }),
-    safeLoad(() => getWeatherSummary({ latitude: district.latitude, longitude: district.longitude, location: district.county }))
+    safeLoad(() => getWeatherSummary({ latitude: district.latitude, longitude: district.longitude, location: district.county, forecastHours: 96 }))
   ]);
   const prediction: LoadState<PredictionResult> = weather.ok
     ? {

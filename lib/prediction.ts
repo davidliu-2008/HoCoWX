@@ -4,6 +4,23 @@ const icyWeather = /\b(?:freezing rain|freezing drizzle|ice|icy|sleet|wintry mix
 const winterWeather = /\b(?:snow(?:fall| showers?)?|freezing rain|freezing drizzle|ice|icy|sleet|wintry mix)\b/i;
 const severeOperationsWarning = /^(?:tornado|severe thunderstorm|flash flood|flood|high wind|hurricane|tropical storm|blizzard|snow squall) warning$/i;
 
+export function nextSchoolDate(now: Date) {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: "America/New_York",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit"
+  }).formatToParts(now);
+  const value = (type: Intl.DateTimeFormatPartTypes) => Number(parts.find((part) => part.type === type)?.value);
+  const date = new Date(Date.UTC(value("year"), value("month") - 1, value("day") + 1));
+
+  while (date.getUTCDay() === 0 || date.getUTCDay() === 6) {
+    date.setUTCDate(date.getUTCDate() + 1);
+  }
+
+  return date.toISOString().slice(0, 10);
+}
+
 function includesAny(text: string, terms: string[]) {
   const normalized = text.toLowerCase();
   return terms.some((term) => normalized.includes(term));
@@ -21,9 +38,12 @@ function capScore(score: number) {
   return Math.max(0, Math.min(100, Math.round(score)));
 }
 
-function createMorningCommuteRisk(weather: PredictionInput["weather"]) {
+function createMorningCommuteRisk(weather: PredictionInput["weather"], targetDate: string) {
+  const easternDate = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit" });
   const commuteHours = weather.hourlyForecast.filter((hour) => {
-    const localHour = new Date(hour.time).toLocaleString("en-US", {
+    const time = new Date(hour.time);
+    if (!Number.isFinite(time.getTime()) || easternDate.format(time) !== targetDate) return false;
+    const localHour = time.toLocaleString("en-US", {
       hour: "numeric",
       hour12: false,
       timeZone: "America/New_York"
@@ -65,11 +85,12 @@ function createMorningCommuteRisk(weather: PredictionInput["weather"]) {
   const label = cappedScore >= 65 ? "High" : cappedScore >= 35 ? "Medium" : "Low";
 
   return {
+    available: commuteHours.length > 0,
     label,
     score: cappedScore,
     factors,
     explanation:
-      label === "High"
+      !commuteHours.length ? "Hourly coverage is unavailable for the target morning." : label === "High"
         ? "The 5 AM-9 AM window has weather signals that could affect school travel."
         : label === "Medium"
           ? "The commute window has some weather to monitor, but impacts are not clearly severe."
@@ -149,12 +170,9 @@ export function createPrediction({ weather, now = new Date() }: PredictionInput)
     scoreBreakdown.push({ label: "Very cold temperatures", points: 14 });
   }
 
-  const hour = now.getHours();
-  if (hour >= 13 && winterWeather.test(forecastText)) {
-    score -= 12;
-    factors.push({ label: "Wintry impacts appear more relevant after the morning commute.", weight: 12 });
-    scoreBreakdown.push({ label: "Wintry timing appears later than morning commute", points: -12 });
-  }
+  const hour = Number(new Intl.DateTimeFormat("en-US", {
+    timeZone: "America/New_York", hour: "numeric", hourCycle: "h23"
+  }).format(now));
 
   const precipitationChance = weather.precipitationChance ?? 0;
   const hasDisruptionSignal = snowfall > 0 || winterWeather.test(forecastText) || Boolean(severeWarning) ||
@@ -194,7 +212,7 @@ export function createPrediction({ weather, now = new Date() }: PredictionInput)
     riskLevel,
     topFactors,
     scoreBreakdown,
-    morningCommuteRisk: createMorningCommuteRisk(weather),
+    morningCommuteRisk: createMorningCommuteRisk(weather, nextSchoolDate(now)),
     explanation:
       cappedScore >= 68
         ? "Current weather signals suggest meaningful disruption risk, especially if timing overlaps the morning commute."
