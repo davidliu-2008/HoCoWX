@@ -219,6 +219,20 @@ main article[class*="shadow"] {
 
 .page-band { padding-inline: 1.25rem; }
 
+@supports (animation-timeline: view()) and (animation-range: entry 0% cover 42%) {
+  @media (prefers-reduced-motion: no-preference) {
+    .mission-reading > p {
+      animation: mission-reading-clarity 1ms linear both;
+      animation-timeline: view(block);
+      animation-range: entry 0% cover 42%;
+    }
+  }
+}
+
+@keyframes mission-reading-clarity {
+  from { color: #627084; }
+}
+
 .standard-page-hero { padding-block: 2rem; }
 .standard-page-hero h1 { font-size: 2.25rem; line-height: 1.1; }
 
