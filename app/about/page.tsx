@@ -35,7 +35,7 @@ function ReadingParagraph({ children, className }: { children: string; className
     <p className={className}>
       {words.map((word, index) => {
         const start = 15 + 44 * index / words.length;
-        return <span key={index}><span className="mission-reading-word" style={{ "--word-start": `${start}%`, "--word-end": `${start + 3}%` } as CSSProperties}>{word}</span>{index < words.length - 1 ? " " : ""}</span>;
+        return <span key={index}><span className="mission-reading-word" style={{ "--word-start": `${start}%`, "--word-end": `${start + 1}%` } as CSSProperties}>{word}</span>{index < words.length - 1 ? " " : ""}</span>;
       })}
     </p>
   );
