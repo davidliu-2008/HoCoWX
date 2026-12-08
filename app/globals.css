@@ -234,8 +234,8 @@ main article[class*="shadow"] {
 }
 
 @keyframes mission-reading-clarity {
-  from { color: #687487; }
-  to { color: #101d33; }
+  from { color: #687382; }
+  to { color: #080f20; }
 }
 
 .standard-page-hero { padding-block: 2rem; }

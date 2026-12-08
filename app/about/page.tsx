@@ -34,7 +34,7 @@ function ReadingParagraph({ children, className }: { children: string; className
   return (
     <p className={className}>
       {words.map((word, index) => {
-        const start = 15 + 44 * index / words.length;
+        const start = 24 + 42 * index / words.length;
         return <span key={index}><span className="mission-reading-word" style={{ "--word-start": `${start}%`, "--word-end": `${start + 1}%` } as CSSProperties}>{word}</span>{index < words.length - 1 ? " " : ""}</span>;
       })}
     </p>
@@ -87,9 +87,9 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <section aria-labelledby="mission-title" className="page-band bg-white">
-        <h2 id="mission-title" className="mx-auto max-w-3xl text-balance text-3xl font-medium leading-tight text-ink sm:text-4xl">Building the decision layer for weather</h2>
-        <div className="mission-reading mx-auto mt-5 max-w-3xl space-y-4 text-base leading-7 text-slate-700 sm:text-lg sm:leading-8">
+      <section aria-labelledby="mission-title" className="page-band bg-slate-50">
+        <h2 id="mission-title" className="mx-auto max-w-4xl text-balance text-3xl font-medium leading-tight text-ink sm:text-4xl">Building the decision layer for weather</h2>
+        <div className="mission-reading mx-auto mt-6 max-w-4xl space-y-6 text-xl leading-relaxed text-slate-700 sm:mt-8 sm:text-3xl sm:leading-snug">
           <ReadingParagraph>We started HoCo Weather Channel after watching school buses slide on icy Maryland roads. We could look up the forecast, but we wanted to know something more specific: would the roads freeze before buses picked us up?</ReadingParagraph>
           <ReadingParagraph>Most people already have a weather app. The work they still have to do is figure out which part of the forecast matters for their plans. Freezing rain at 6 AM matters differently to a district sending buses out at 6:30 than it does to someone whose commute starts at nine.</ReadingParagraph>
           <ReadingParagraph className="font-semibold text-ink">We&apos;re building the layer that turns a weather forecast into an assessment of what it could disrupt, where, and when.</ReadingParagraph>
