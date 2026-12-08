@@ -219,12 +219,16 @@ main article[class*="shadow"] {
 
 .page-band { padding-inline: 1.25rem; }
 
-@supports (animation-timeline: view()) and (animation-range: entry 0% cover 42%) {
+@supports (view-timeline-name: --mission-paragraph) and (animation-range: cover 15% cover 60%) {
   @media (prefers-reduced-motion: no-preference) {
     .mission-reading > p {
+      view-timeline-name: --mission-paragraph;
+    }
+
+    .mission-reading-word {
       animation: mission-reading-clarity 1ms linear both;
-      animation-timeline: view(block);
-      animation-range: entry 0% cover 42%;
+      animation-timeline: --mission-paragraph;
+      animation-range: cover var(--word-start) cover var(--word-end);
     }
   }
 }

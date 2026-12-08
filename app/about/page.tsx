@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import type { CSSProperties } from "react";
 import Link from "next/link";
 import { PageTabs } from "@/components/PageTabs";
 import { PageHero } from "@/components/PageHero";
@@ -27,6 +28,18 @@ const openRoles = [
     description: "Turn trusted sources into guides that help other students understand the forecast.",
   }
 ];
+
+function ReadingParagraph({ children, className }: { children: string; className?: string }) {
+  const words = children.trim().split(/\s+/);
+  return (
+    <p className={className}>
+      {words.map((word, index) => {
+        const start = 15 + 44 * index / words.length;
+        return <span key={index}><span className="mission-reading-word" style={{ "--word-start": `${start}%`, "--word-end": `${start + 3}%` } as CSSProperties}>{word}</span>{index < words.length - 1 ? " " : ""}</span>;
+      })}
+    </p>
+  );
+}
 
 export default function AboutPage() {
   return (
@@ -77,11 +90,11 @@ export default function AboutPage() {
       <section aria-labelledby="mission-title" className="page-band bg-white">
         <h2 id="mission-title" className="mx-auto max-w-3xl text-balance text-3xl font-medium leading-tight text-ink sm:text-4xl">Building the decision layer for weather</h2>
         <div className="mission-reading mx-auto mt-5 max-w-3xl space-y-4 text-base leading-7 text-slate-700 sm:text-lg sm:leading-8">
-          <p>We started HoCo Weather Channel after watching school buses slide on icy Maryland roads. We could look up the forecast, but we wanted to know something more specific: would the roads freeze before buses picked us up?</p>
-          <p>Most people already have a weather app. The work they still have to do is figure out which part of the forecast matters for their plans. Freezing rain at 6 AM matters differently to a district sending buses out at 6:30 than it does to someone whose commute starts at nine.</p>
-          <p className="font-semibold text-ink">We&apos;re building the layer that turns a weather forecast into an assessment of what it could disrupt, where, and when.</p>
-          <p>We started with school mornings because we know them firsthand. We look at when rain or snow is expected, what temperatures are doing around pickup time, and whether there are active weather alerts. Families can see our prediction and why we made it alongside the district&apos;s official status. We publish a record of our calls so people can see how they held up.</p>
-          <p>Schools are the first place we&apos;re putting this to work. We want to do the same for commuters deciding when to leave, public works crews deciding where to check for flooding, and emergency managers figuring out which roads might become impassable. Those decisions belong to the people making them. Our job is to give them a clearer picture of what they&apos;re deciding on.</p>
+          <ReadingParagraph>We started HoCo Weather Channel after watching school buses slide on icy Maryland roads. We could look up the forecast, but we wanted to know something more specific: would the roads freeze before buses picked us up?</ReadingParagraph>
+          <ReadingParagraph>Most people already have a weather app. The work they still have to do is figure out which part of the forecast matters for their plans. Freezing rain at 6 AM matters differently to a district sending buses out at 6:30 than it does to someone whose commute starts at nine.</ReadingParagraph>
+          <ReadingParagraph className="font-semibold text-ink">We&apos;re building the layer that turns a weather forecast into an assessment of what it could disrupt, where, and when.</ReadingParagraph>
+          <ReadingParagraph>We started with school mornings because we know them firsthand. We look at when rain or snow is expected, what temperatures are doing around pickup time, and whether there are active weather alerts. Families can see our prediction and why we made it alongside the district&apos;s official status. We publish a record of our calls so people can see how they held up.</ReadingParagraph>
+          <ReadingParagraph>Schools are the first place we&apos;re putting this to work. We want to do the same for commuters deciding when to leave, public works crews deciding where to check for flooding, and emergency managers figuring out which roads might become impassable. Those decisions belong to the people making them. Our job is to give them a clearer picture of what they&apos;re deciding on.</ReadingParagraph>
         </div>
       </section>
 
