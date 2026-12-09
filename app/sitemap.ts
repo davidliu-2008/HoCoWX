@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { ANNOUNCEMENTS_ENABLED } from "@/lib/site-features";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = "https://hocoweatherchannel.org";
@@ -12,7 +13,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/weather-literacy",
     "/student-polls",
     "/partnerships",
-    "/announcements",
+    ...(ANNOUNCEMENTS_ENABLED ? ["/announcements"] : []),
     "/accessibility"
   ];
 

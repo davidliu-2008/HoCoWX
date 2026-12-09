@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
+import { ANNOUNCEMENTS_ENABLED } from "@/lib/site-features";
 import {
   ChevronDown,
   Instagram,
@@ -43,7 +44,7 @@ const groups = [
     links: [
       { href: "/about", label: "Mission and Team" },
       { href: "/partnerships", label: "Partnerships" },
-      { href: "/announcements", label: "Announcements" },
+      ...(ANNOUNCEMENTS_ENABLED ? [{ href: "/announcements", label: "Announcements" }] as const : []),
       { href: "/accessibility", label: "Accessibility" }
     ]
   }
@@ -57,7 +58,7 @@ const mobileLinks = [
   { href: "/weather-literacy", label: "Learn", tab: "literacy" },
   { href: "/about", label: "About", tab: "about" },
   { href: "/partnerships", label: "Partners", tab: "partnerships" },
-  { href: "/announcements", label: "Announcements", tab: "announcements" },
+  ...(ANNOUNCEMENTS_ENABLED ? [{ href: "/announcements", label: "Announcements", tab: "announcements" }] as const : []),
   { href: "/accessibility", label: "Accessibility", tab: "accessibility" },
   { href: "/student-polls", label: "Student Prediction Lab", tab: "student-polls" },
   { href: "/interview", label: "Weather Decisions", tab: "interview" }

@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { notFound } from "next/navigation";
+import { ANNOUNCEMENTS_ENABLED } from "@/lib/site-features";
 import { PageTabs } from "@/components/PageTabs";
 import { PageHero } from "@/components/PageHero";
 
@@ -10,6 +12,8 @@ export const metadata: Metadata = {
 };
 
 export default function AnnouncementsPage() {
+  if (!ANNOUNCEMENTS_ENABLED) notFound();
+
   return (
     <main id="main-content" tabIndex={-1} className="integrated-page min-h-screen w-full">
       <PageTabs active="announcements" />

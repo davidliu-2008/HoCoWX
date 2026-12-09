@@ -15,6 +15,7 @@ import {
   Wind
 } from "lucide-react";
 import { DashboardAnnouncement } from "@/components/DashboardAnnouncement";
+import { ANNOUNCEMENTS_ENABLED } from "@/lib/site-features";
 import { WeatherAlertPopup } from "@/components/WeatherAlertPopup";
 import { PageTabs } from "@/components/PageTabs";
 import { CountyPreference } from "@/components/CountyPreference";
@@ -550,7 +551,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
   return (
     <main id="main-content" tabIndex={-1} className="min-h-screen w-full bg-white pb-0">
       <PageTabs active="dashboard" routeCounty={explicitCounty?.slug} />
-      <DashboardAnnouncement />
+      {ANNOUNCEMENTS_ENABLED && <DashboardAnnouncement />}
       {weather.ok && weather.data.alerts.length > 0 && (
         <WeatherAlertPopup
           key={JSON.stringify([district.slug, weather.data.alerts.map(({ event, headline, description }) => [event, headline, description])])}
