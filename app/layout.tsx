@@ -2,6 +2,7 @@ import { Analytics } from "@vercel/analytics/next";
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import { PageScrollReveal } from "@/components/PageScrollReveal";
+import { CityPageview } from "@/components/CityPageview";
 import { SiteFooter } from "@/components/SiteFooter";
 import "./globals.css";
 
@@ -35,6 +36,7 @@ export default function RootLayout({
         <PageScrollReveal />
         <SiteFooter />
         <Analytics />
+        {process.env.VERCEL_ENV === "production" && <CityPageview />}
       </body>
     </html>
   );
