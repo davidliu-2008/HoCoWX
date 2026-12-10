@@ -1,1 +1,1 @@
-export const ANNOUNCEMENTS_ENABLED = true;
+export const ANNOUNCEMENTS_ENABLED = false;
