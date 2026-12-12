@@ -574,9 +574,26 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
           <div>
             <p className="mb-4 text-sm font-bold uppercase tracking-wide text-blue-200">HoCo Weather Channel</p>
             <h1 className="dashboard-headline max-w-4xl text-3xl font-black leading-tight sm:text-4xl md:text-6xl">By students. For students.</h1>
-            <p className="mt-3 max-w-2xl text-base leading-6 text-blue-100 sm:mt-4 sm:text-lg sm:leading-8 md:text-xl">
-              Local weather and school operations for the Maryland community.
-            </p>
+            <figure className="mt-4 max-w-2xl border-l-2 border-blue-200/60 pl-4 sm:mt-6 sm:pl-5">
+              <blockquote className="text-base leading-relaxed text-white sm:text-lg">
+                <p>&ldquo;Through its innovative, student-led approach, HoCo Weather Channel effectively delivers timely weather information to young people, an underserved audience that is frequently overlooked by official weather communications.&rdquo;</p>
+              </blockquote>
+              <figcaption className="mt-4 flex items-center gap-3 text-sm leading-5 text-blue-100">
+                <Image
+                  src="https://www.noaa.gov/sites/default/files/styles/square_width_325/public/legacy/image/2019/Jun/LK%20Photo%201.png?h=6029cfec&itok=pCsYJ4Tv"
+                  alt="Louisa Koch"
+                  width={56}
+                  height={56}
+                  unoptimized
+                  className="aspect-square shrink-0 rounded-full object-cover"
+                />
+                <span>
+                  <a href="https://www.noaa.gov/education/our-people/louisa-koch" className="block font-semibold text-white underline decoration-blue-200/60 underline-offset-4">Louisa Koch</a>
+                  <span className="block">NOAA Director of Education</span>
+                  <span className="block text-xs">Photo: NOAA</span>
+                </span>
+              </figcaption>
+            </figure>
             <Link href={`/commute?county=${encodeURIComponent(district.slug)}`} className="mt-4 inline-flex min-h-12 items-center gap-2 rounded-md bg-white px-5 py-3 font-bold text-navy transition hover:bg-blue-50 sm:mt-7">
               Check your commute <ArrowRight aria-hidden="true" className="h-4 w-4" />
             </Link>
@@ -602,29 +619,6 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
           </div>
         </div>
       </header>
-
-      <div className="bg-ice">
-        <figure className="page-content py-6 sm:py-8">
-          <blockquote className="max-w-4xl text-lg font-medium leading-relaxed text-ink sm:text-xl">
-            <p>&ldquo;Through its innovative, student-led approach, HoCo Weather Channel effectively delivers timely weather information to young people, an underserved audience that is frequently overlooked by official weather communications.&rdquo;</p>
-          </blockquote>
-          <figcaption className="mt-4 flex items-center gap-3 text-sm leading-5 text-slate-700">
-            <Image
-              src="https://www.noaa.gov/sites/default/files/styles/square_width_325/public/legacy/image/2019/Jun/LK%20Photo%201.png?h=6029cfec&itok=pCsYJ4Tv"
-              alt="Louisa Koch"
-              width={56}
-              height={56}
-              unoptimized
-              className="aspect-square shrink-0 rounded-full object-cover"
-            />
-            <span>
-              <a href="https://www.noaa.gov/education/our-people/louisa-koch" className="block font-semibold text-bay underline underline-offset-4">Louisa Koch</a>
-              <span className="block">NOAA Director of Education</span>
-              <span className="block text-xs">Photo: NOAA</span>
-            </span>
-          </figcaption>
-        </figure>
-      </div>
 
       <div className="bg-white py-4">
         <div className="page-content">
