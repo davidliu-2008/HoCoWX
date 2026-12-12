@@ -658,7 +658,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
             className="col-start-1 row-start-1 aspect-square h-12 w-12 shrink-0 rounded-full object-cover ring-2 ring-white/70 sm:row-span-2 sm:h-20 sm:w-20 lg:h-24 lg:w-24"
           />
           <blockquote className="col-span-2 row-start-2 max-w-4xl text-sm font-medium leading-6 text-white sm:col-span-1 sm:col-start-2 sm:row-start-1 sm:text-base sm:leading-7 lg:text-[1.05rem]">
-            <p>&ldquo;Through its innovative, student-led approach, HoCo Weather Channel effectively delivers timely weather information to young people, an underserved audience that is frequently overlooked by official weather communications.&rdquo;</p>
+            <p>&ldquo;Through its <strong className="rounded bg-white/15 px-1 font-bold text-white box-decoration-clone">innovative, student-led</strong> approach, HoCo Weather Channel <strong className="rounded bg-white/15 px-1 font-bold text-white box-decoration-clone">effectively delivers timely weather information</strong> to young people, an <strong className="rounded bg-white/15 px-1 font-bold text-white box-decoration-clone">underserved audience</strong> that is frequently overlooked by official weather communications.&rdquo;</p>
           </blockquote>
           <figcaption className="col-start-2 row-start-1 text-xs leading-5 text-blue-100 sm:row-start-2 sm:text-sm">
             <a href="https://www.noaa.gov/education/our-people/louisa-koch" className="font-bold text-white underline decoration-white/40 underline-offset-4 hover:decoration-white">Louisa Koch</a>
