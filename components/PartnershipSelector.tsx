@@ -47,7 +47,7 @@ const partnerships: Partnership[] = [
     logoClass: "max-h-28 w-auto max-w-full object-contain object-left",
     homepageLogoClass: "max-h-20 max-w-[12rem]",
     url: "https://www.capitalweather.com/",
-    stat: { value: "20+ years", label: "serving the Washington, D.C. region" },
+    stat: { value: "Mid-Atlantic", label: "audience, centered on the Washington, D.C. region" },
     focus: "Severe-weather communication",
     partnership: "Turning forecast detail into school-impact guidance"
   },
@@ -120,7 +120,7 @@ function PartnershipRow({ partner }: { partner: Partnership }) {
   return (
     <article id={partner.id} className="mx-auto grid w-full max-w-[calc(100vw-2.5rem)] scroll-mt-24 overflow-hidden rounded-2xl border border-slate-200 bg-white sm:max-w-[calc(100vw-4rem)] min-[900px]:grid-cols-[19rem_minmax(0,1fr)] lg:max-w-[min(1500px,calc(100vw-6rem))]">
       <div className="flex min-w-0 flex-col justify-start gap-6 bg-[#d7ebff] p-6 xl:p-8">
-        <div className="min-[900px]:min-h-[7.75rem]">
+        <div>
           <p className={`text-bay ${eyebrow}`}>{partner.category}</p>
           <h2 className="mt-2 text-2xl font-extrabold leading-tight tracking-tight text-ink">{partner.name}</h2>
         </div>
