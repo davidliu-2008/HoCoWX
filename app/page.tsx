@@ -269,7 +269,7 @@ function FiveDaySchoolOutlook({ weather }: { weather: WeatherSummary }) {
       {days.length ? (
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
           {days.map((day) => (
-            <article key={day.date} className={`flex min-h-64 flex-col rounded-2xl border p-4 ${outlookCardClass(day.impactLevel)}`}>
+            <article key={day.date} className={`flex flex-col rounded-2xl border p-4 lg:min-h-64 ${outlookCardClass(day.impactLevel)}`}>
               <div className="flex items-start justify-between gap-2">
                 <div>
                   <h3 className="font-black text-ink">{day.dayName}</h3>
@@ -279,10 +279,10 @@ function FiveDaySchoolOutlook({ weather }: { weather: WeatherSummary }) {
                   {day.impactLevel}
                 </span>
               </div>
-              <p className="mt-5 text-3xl font-extrabold text-ink">{day.temperatureF}°</p>
+              <p className="mt-3 text-3xl font-extrabold text-ink lg:mt-5">{day.temperatureF}°</p>
               <p className="mt-1 text-sm font-semibold leading-5 text-slate-700">{day.shortForecast}</p>
               <p className="mt-2 text-xs font-medium text-slate-600">Precipitation {day.precipitationChance ?? 0}%</p>
-              <p className="mt-auto pt-5 text-xs leading-5 text-slate-600">{day.impactReason}</p>
+              <p className="mt-auto pt-3 text-xs leading-5 text-slate-600 lg:pt-5">{day.impactReason}</p>
             </article>
           ))}
         </div>
@@ -318,7 +318,7 @@ function airQualityMeaning(index: number): { label: string; meaning: string } {
 
 function DistrictStatusCard({ status, isHoward }: { status: LoadState<HcpssStatus>; isHoward: boolean }) {
   return (
-    <section className="bg-white py-7 lg:pr-8">
+    <section className="bg-white py-7 lg:pr-10">
       <div className="mb-5 flex items-start gap-4">
         <div>
           <div className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.08em] text-bay">
@@ -337,8 +337,11 @@ function DistrictStatusCard({ status, isHoward }: { status: LoadState<HcpssStatu
             <p className="mb-3 text-lg font-medium text-slate-700">{status.data.heading}</p>
           )}
           <p className="leading-7 text-slate-600">{status.data.message.replace(/\s+[-–—]\s*$/, "")}</p>
-          <div className="mt-5 flex flex-wrap gap-3 text-sm text-slate-500">
+          <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3 text-sm text-slate-600">
             <span>Update date: {status.data.updateDate ?? "Not listed"}</span>
+            <a href={status.data.sourceUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-md border border-slate-200 px-3 py-1.5 font-semibold text-ink no-underline transition hover:border-blue-200 hover:bg-ice">
+              Official source <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" /><span className="sr-only"> (opens in a new tab)</span>
+            </a>
           </div>
         </>
       ) : (
@@ -396,8 +399,8 @@ function WeatherCard({ weather, county }: { weather: LoadState<WeatherSummary>; 
       <div className="grid grid-cols-2 gap-x-5 gap-y-4 sm:grid-cols-4">
         <Stat
           icon={<Thermometer className="h-4 w-4" />}
-          label="Temperature"
-          value={data.currentTemperatureF === null ? "Unavailable" : `${data.currentTemperatureF}°F`}
+          label="Low, next 12 hours"
+          value={data.hourlyForecast.length ? `${Math.min(...data.hourlyForecast.slice(0, 12).map((hour) => hour.temperatureF))}°F` : "Unavailable"}
         />
         <Stat
           icon={<CloudSun className="h-4 w-4" />}
