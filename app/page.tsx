@@ -570,52 +570,51 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
           className="dashboard-skyline object-cover object-[64%_58%] sm:object-center"
         />
         <div className="absolute inset-0 bg-gradient-to-r from-[#091b36]/95 via-[#102f5c]/82 to-[#12305f]/45" />
-        <div className="relative z-10 grid w-full items-end gap-5 sm:gap-8 lg:grid-cols-[1.2fr_0.8fr]">
+        <div className="relative z-10 grid w-full min-w-0 gap-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:gap-12">
           <div>
-            <p className="mb-4 text-sm font-bold uppercase tracking-wide text-blue-200">HoCo Weather Channel</p>
             <h1 className="dashboard-headline max-w-4xl text-3xl font-black leading-tight sm:text-4xl md:text-6xl">By students. For students.</h1>
-            <figure className="mt-4 max-w-2xl border-l-2 border-blue-200/60 pl-4 sm:mt-6 sm:pl-5">
-              <blockquote className="text-base leading-relaxed text-white sm:text-lg">
-                <p>&ldquo;Through its innovative, student-led approach, HoCo Weather Channel effectively delivers timely weather information to young people, an underserved audience that is frequently overlooked by official weather communications.&rdquo;</p>
-              </blockquote>
-              <figcaption className="mt-4 flex items-center gap-3 text-sm leading-5 text-blue-100">
-                <Image
-                  src="https://www.noaa.gov/sites/default/files/styles/square_width_325/public/legacy/image/2019/Jun/LK%20Photo%201.png?h=6029cfec&itok=pCsYJ4Tv"
-                  alt="Louisa Koch"
-                  width={56}
-                  height={56}
-                  unoptimized
-                  className="aspect-square shrink-0 rounded-full object-cover"
-                />
-                <span>
-                  <a href="https://www.noaa.gov/education/our-people/louisa-koch" className="block font-semibold text-white underline decoration-blue-200/60 underline-offset-4">Louisa Koch</a>
-                  <span className="block">NOAA Director of Education</span>
-                </span>
-              </figcaption>
-            </figure>
             <Link href={`/commute?county=${encodeURIComponent(district.slug)}`} className="mt-4 inline-flex min-h-12 items-center gap-2 rounded-md bg-white px-5 py-3 font-bold text-navy transition hover:bg-blue-50 sm:mt-7">
               Check your commute <ArrowRight aria-hidden="true" className="h-4 w-4" />
             </Link>
-          </div>
-          <div key={district.slug} className="county-data-in grid grid-cols-2 gap-6 pt-3 lg:ml-6 lg:pl-10 lg:pr-8 lg:pt-0 xl:ml-10 xl:pl-12 xl:pr-12">
-            <div>
-              <p className="text-sm font-semibold text-blue-200">{district.county} now</p>
-              <p className="mt-1 text-4xl font-black">
-                {weather.ok && weather.data.currentTemperatureF !== null ? `${weather.data.currentTemperatureF}°` : "--"}
-              </p>
-              <p className="mt-1 text-sm leading-5 text-blue-100">{weather.ok ? weather.data.shortForecast ?? "Forecast unavailable" : "Weather unavailable"}</p>
-              {weather.ok ? (
-                <p className="mt-2 text-xs font-semibold leading-5 text-blue-100">
-                  <TemperatureComparison weather={weather.data} />
+            <div key={district.slug} className="county-data-in mt-6 grid max-w-xl grid-cols-2 items-start gap-4 sm:gap-6">
+              <div>
+                <p className="text-sm font-semibold text-blue-200">{district.county} now</p>
+                <p className="mt-1 text-4xl font-black">
+                  {weather.ok && weather.data.currentTemperatureF !== null ? `${weather.data.currentTemperatureF}°` : "--"}
                 </p>
-              ) : null}
-            </div>
-            <div>
-              <p className="text-sm font-semibold text-blue-200">{isHoward ? "HCPSS" : district.county}</p>
-              <p className="mt-1 text-xl font-black leading-tight">{status.ok ? status.data.operationStatus : "Unavailable"}</p>
-              <p className="mt-2 text-sm text-blue-100">Updated {formatTime(status.ok ? status.data.fetchedAt : undefined)}</p>
+                <p className="mt-1 text-sm leading-5 text-blue-100">{weather.ok ? weather.data.shortForecast ?? "Forecast unavailable" : "Weather unavailable"}</p>
+                {weather.ok ? (
+                  <p className="mt-2 text-xs font-semibold leading-5 text-blue-100">
+                    <TemperatureComparison weather={weather.data} />
+                  </p>
+                ) : null}
+              </div>
+              <div>
+                <p className="text-sm font-semibold text-blue-200">{isHoward ? "HCPSS" : district.county}</p>
+                <p className="mt-1 text-xl font-black leading-tight">{status.ok ? status.data.operationStatus : "Unavailable"}</p>
+                <p className="mt-2 text-sm text-blue-100">Updated {formatTime(status.ok ? status.data.fetchedAt : undefined)}</p>
+              </div>
             </div>
           </div>
+          <figure className="max-w-xl border-l-2 border-blue-200/60 pl-4 sm:pl-6 lg:self-center">
+            <blockquote className="text-base font-medium leading-relaxed text-white sm:text-xl">
+              <p>&ldquo;Through its innovative, student-led approach, HoCo Weather Channel effectively delivers timely weather information to young people, an underserved audience that is frequently overlooked by official weather communications.&rdquo;</p>
+            </blockquote>
+            <figcaption className="mt-5 flex items-center gap-3 text-sm leading-5 text-blue-100">
+              <Image
+                src="https://www.noaa.gov/sites/default/files/styles/square_width_325/public/legacy/image/2019/Jun/LK%20Photo%201.png?h=6029cfec&itok=pCsYJ4Tv"
+                alt="Louisa Koch"
+                width={56}
+                height={56}
+                unoptimized
+                className="aspect-square shrink-0 rounded-full object-cover"
+              />
+              <span>
+                <a href="https://www.noaa.gov/education/our-people/louisa-koch" className="block font-semibold text-white underline decoration-blue-200/60 underline-offset-4">Louisa Koch</a>
+                <span className="block">NOAA Director of Education</span>
+              </span>
+            </figcaption>
+          </figure>
         </div>
       </header>
 
