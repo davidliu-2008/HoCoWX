@@ -570,9 +570,10 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
           className="dashboard-skyline object-cover object-[64%_58%] sm:object-center"
         />
         <div className="absolute inset-0 bg-gradient-to-r from-[#091b36]/95 via-[#102f5c]/82 to-[#12305f]/45" />
+        <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-[#091b36]/75 via-[#091b36]/25 to-transparent lg:hidden" />
         <div className="relative z-10 grid w-full min-w-0 gap-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:gap-12">
           <div>
-            <h1 className="dashboard-headline max-w-4xl text-3xl font-black leading-tight sm:text-4xl md:text-6xl">By students. For students.</h1>
+            <h1 className="dashboard-headline max-w-4xl text-balance text-3xl font-black leading-tight sm:text-4xl md:text-6xl">By students. For students.</h1>
             <Link href={`/commute?county=${encodeURIComponent(district.slug)}`} className="mt-4 inline-flex min-h-12 items-center gap-2 rounded-md bg-white px-5 py-3 font-bold text-navy transition hover:bg-blue-50 sm:mt-7">
               Check your commute <ArrowRight aria-hidden="true" className="h-4 w-4" />
             </Link>
