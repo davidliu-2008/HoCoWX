@@ -1,6 +1,6 @@
 "use client";
 
-import { MapPin } from "lucide-react";
+import { ChevronDown, MapPin } from "lucide-react";
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 
@@ -11,7 +11,7 @@ type CountyOption = {
   county: string;
 };
 
-export function CountyPreference({ counties, selected, explicitCounty }: { counties: CountyOption[]; selected: string; explicitCounty: boolean }) {
+export function CountyPreference({ counties, selected, explicitCounty, variant = "default" }: { counties: CountyOption[]; selected: string; explicitCounty: boolean; variant?: "default" | "hero" }) {
   const router = useRouter();
 
   useEffect(() => {
@@ -24,6 +24,19 @@ export function CountyPreference({ counties, selected, explicitCounty }: { count
   function updateCounty(slug: string) {
     localStorage.setItem(STORAGE_KEY, slug);
     router.push(`/?county=${encodeURIComponent(slug)}`);
+  }
+
+  if (variant === "hero") {
+    return (
+      <label className="relative inline-flex items-center gap-1.5 rounded-full bg-white/10 py-1.5 pl-3 pr-2 text-sm font-semibold text-white ring-1 ring-white/25 transition hover:bg-white/20 focus-within:ring-2 focus-within:ring-white">
+        <MapPin aria-hidden="true" className="h-4 w-4 text-blue-200" />
+        <span className="sr-only">Choose a Maryland county</span>
+        <select value={selected} onChange={(event) => updateCounty(event.target.value)} className="cursor-pointer appearance-none bg-transparent pr-5 font-semibold text-white outline-none">
+          {counties.map((county) => <option key={county.slug} value={county.slug} className="text-ink">{county.county}</option>)}
+        </select>
+        <ChevronDown aria-hidden="true" className="pointer-events-none absolute right-2.5 h-4 w-4 text-blue-200" />
+      </label>
+    );
   }
 
   return (

@@ -15,11 +15,11 @@ export function LiveRadar() {
   }, []);
 
   return (
-    <section className="overflow-hidden bg-navy text-white">
+    <section className="my-7 overflow-hidden bg-navy text-white">
       <div className="grid lg:grid-cols-[0.72fr_1.28fr]">
         <div className="flex flex-col justify-center p-6 md:p-8 lg:p-10">
-          <p className="text-sm font-bold uppercase tracking-wide text-blue-200">Updated by the National Weather Service</p>
-          <h2 className="mt-2 flex items-center gap-2 text-3xl font-black">
+          <p className="text-xs font-bold uppercase tracking-[0.08em] text-blue-200">Updated by the National Weather Service</p>
+          <h2 className="mt-2 flex items-center gap-2 text-2xl font-extrabold tracking-tight md:text-3xl">
             <Radar aria-hidden="true" className="h-7 w-7" /> Live Regional Radar
           </h2>
           <p className="mt-4 leading-7 text-blue-100">
@@ -46,17 +46,13 @@ export function LiveRadar() {
           </div>
         </div>
         <div className="relative flex min-h-80 items-center justify-center bg-black lg:min-h-[520px]">
-          {playing ? (
-            <img
-              src="https://radar.weather.gov/ridge/standard/KLWX_loop.gif"
-              alt="Animated National Weather Service KLWX regional radar loop"
-              className="absolute inset-0 h-full w-full object-contain"
-            />
-          ) : (
-            <div className="px-6 text-center text-blue-100">
-              <Radar aria-hidden="true" className="mx-auto h-12 w-12" />
-              <p className="mt-4 max-w-md font-semibold">Radar animation is paused. Use Play radar to begin the loop.</p>
-            </div>
+          <img
+            src={playing ? "https://radar.weather.gov/ridge/standard/KLWX_loop.gif" : "https://radar.weather.gov/ridge/standard/KLWX_0.gif"}
+            alt={playing ? "Animated National Weather Service KLWX regional radar loop" : "Latest National Weather Service KLWX regional radar image"}
+            className="absolute inset-0 h-full w-full object-contain"
+          />
+          {!playing && (
+            <span className="absolute bottom-4 left-4 rounded-full bg-black/60 px-3 py-1 text-xs font-semibold text-white">Latest frame · press Play radar to animate</span>
           )}
         </div>
       </div>
