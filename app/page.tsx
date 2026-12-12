@@ -600,6 +600,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
         />
         <div className="absolute inset-0 bg-gradient-to-r from-[#091b36]/95 via-[#102f5c]/75 to-[#12305f]/35" />
         <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-[#091b36]/80 via-[#091b36]/30 to-transparent lg:hidden" />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-b from-transparent to-[#0a2f66] sm:h-16" />
         <div className="relative z-10 mx-auto grid w-full min-w-0 max-w-7xl items-center gap-8 lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-16">
           <div>
             <h1 className="dashboard-headline max-w-3xl text-balance text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl md:text-6xl">By students. For students.</h1>
@@ -639,6 +640,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
 
       <section id="endorsement" aria-label="Endorsement from NOAA" className="relative overflow-hidden bg-[#0a2f66] text-white">
         <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-r from-[#0a2f66] via-[#0b4a8f] to-[#0a2f66]" />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-12 bg-gradient-to-b from-transparent to-white" />
         <svg aria-hidden="true" className="absolute inset-0 h-full w-full opacity-[0.16]" viewBox="0 0 1200 200" preserveAspectRatio="xMidYMid slice" fill="none" stroke="white" strokeWidth="1.2">
           <circle cx="1020" cy="250" r="120" />
           <circle cx="1020" cy="250" r="190" />
@@ -648,7 +650,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
           <path d="M0 175 C 150 135, 300 215, 450 175 S 750 135, 900 175 S 1100 215, 1200 165" />
           <path d="M0 125 C 150 85, 300 165, 450 125 S 750 85, 900 125 S 1100 165, 1200 115" />
         </svg>
-        <figure className="relative mx-auto grid max-w-7xl grid-cols-[auto_1fr] items-center gap-x-4 gap-y-3 px-5 py-4 sm:gap-x-6 sm:gap-y-1 sm:px-8 sm:py-5 lg:px-12">
+        <figure className="relative z-[2] mx-auto grid max-w-7xl grid-cols-[auto_1fr] items-center gap-x-4 gap-y-3 px-5 pb-10 pt-5 sm:gap-x-6 sm:gap-y-1 sm:px-8 sm:pb-11 sm:pt-6 lg:px-12">
           <Image
             src="https://www.noaa.gov/sites/default/files/styles/square_width_325/public/legacy/image/2019/Jun/LK%20Photo%201.png?h=6029cfec&itok=pCsYJ4Tv"
             alt=""
