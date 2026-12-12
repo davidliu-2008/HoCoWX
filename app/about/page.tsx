@@ -81,7 +81,7 @@ export default function AboutPage() {
             . Students still feel the consequences of weather every day through bus rides, school schedules, outdoor activities, and decisions that affect their families.
           </p>
           <p>
-            David Liu built HoCo Weather Channel in his computer science class and launched it in November 2025 after Maryland school districts remained open despite icy roads that sent school buses sliding. It brings complex meteorological information to younger audiences through clear local forecasts, school operation predictions, and weather literacy resources built around the decisions students experience.
+            David Liu built HoCo Weather Channel and launched it in November 2025 after Maryland school districts remained open despite icy roads that sent school buses sliding. It brings complex meteorological information to younger audiences through clear local forecasts, school operation predictions, and weather literacy resources built around the decisions students experience.
           </p>
         </div>
         </div>
