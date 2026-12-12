@@ -83,6 +83,10 @@ export default function AboutPage() {
           <p>
             David Liu built HoCo Weather Channel and launched it in November 2025 after Maryland school districts remained open despite icy roads that sent school buses sliding. It brings complex meteorological information to younger audiences through clear local forecasts, school operation predictions, and weather literacy resources built around the decisions students experience.
           </p>
+          <p>
+            In December 2026, he presented the platform to NOAA Administrator Dr. Neil Jacobs and discussed the future of weather intelligence and communication.{" "}
+            <Link href="/announcements#noaa-meeting" className="font-semibold text-bay underline underline-offset-4">Read about the meeting</Link>.
+          </p>
         </div>
         </div>
       </section>
