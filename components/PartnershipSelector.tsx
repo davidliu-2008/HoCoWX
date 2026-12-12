@@ -21,18 +21,18 @@ const partnerships: Partnership[] = [
     id: "hcpss",
     category: "School system",
     name: "Howard County Public School System",
-    summary: "Featured on the HCPSS website and integrated into the district's Canvas platform.",
+    summary: "Built into the districtwide Canvas platform and integrated into the HCPSS website.",
     logo: "/partners/hcpss-logo-cropped.png",
     logoAlt: "Howard County Public School System",
     panelClass: "bg-[#b9d7ff] text-slate-950",
     logoFrameClass: "h-16 w-52 max-w-full",
     logoClass: "h-full w-full object-contain object-left mix-blend-multiply",
     homepageLogoClass: "max-h-16 max-w-[12rem]",
-    description: "HoCo Weather Channel works with HCPSS to make weather-related school operations decisions more transparent. The goal is to help families understand not just what the district decides, but how local weather conditions factor into decisions about delays, closures, and early dismissals. The partnership also brings student-led forecasts and weather literacy resources into district channels.",
+    description: "HoCo Weather Channel is used and broadcast by HCPSS, and together we are making weather-related school operations more transparent through social media.",
     details: [
       { label: "Community", value: "80,000 students, staff, and parents" },
-      { label: "Work", value: "Weather literacy and school-impact communication" },
-      { label: "Distribution", value: "HCPSS district website and Canvas" }
+      { label: "Work", value: "Making school operations more transparent" },
+      { label: "Distribution", value: "Districtwide Canvas, district website, and social media" }
     ]
   },
   {
