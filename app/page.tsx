@@ -590,7 +590,6 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
                 <span>
                   <a href="https://www.noaa.gov/education/our-people/louisa-koch" className="block font-semibold text-white underline decoration-blue-200/60 underline-offset-4">Louisa Koch</a>
                   <span className="block">NOAA Director of Education</span>
-                  <span className="block text-xs">Photo: NOAA</span>
                 </span>
               </figcaption>
             </figure>
