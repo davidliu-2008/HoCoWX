@@ -603,6 +603,17 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
         </div>
       </header>
 
+      <div className="bg-ice">
+        <figure className="page-content py-6 sm:py-8">
+          <blockquote className="max-w-4xl text-lg font-medium leading-relaxed text-ink sm:text-xl">
+            <p>&ldquo;Through its innovative, student-led approach, HoCo Weather Channel effectively delivers timely weather information to young people, an underserved audience that is frequently overlooked by official weather communications.&rdquo;</p>
+          </blockquote>
+          <figcaption className="mt-3 text-sm leading-6 text-slate-700">
+            <a href="https://www.noaa.gov/education/our-people/louisa-koch" className="font-semibold text-bay underline underline-offset-4">Louisa Koch</a>, NOAA Director of Education
+          </figcaption>
+        </figure>
+      </div>
+
       <div className="bg-white py-4">
         <div className="page-content">
           <CountyPreference counties={marylandDistricts.map(({ slug, county }) => ({ slug, county }))} selected={district.slug} explicitCounty={Boolean(explicitCounty)} />
