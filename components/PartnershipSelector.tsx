@@ -11,6 +11,7 @@ type Partnership = {
   panelClass: string;
   logoFrameClass: string;
   logoClass: string;
+  homepageLogoClass: string;
   description: string;
   details: Array<{ label: string; value: string }>;
 };
@@ -26,6 +27,7 @@ const partnerships: Partnership[] = [
     panelClass: "bg-[#b9d7ff] text-slate-950",
     logoFrameClass: "h-16 w-52 max-w-full",
     logoClass: "h-full w-full object-contain object-left mix-blend-multiply",
+    homepageLogoClass: "max-h-16 max-w-[12rem]",
     description: "HoCo Weather Channel works with HCPSS to make weather-related school operations decisions more transparent. The goal is to help families understand not just what the district decides, but how local weather conditions factor into decisions about delays, closures, and early dismissals. The partnership also brings student-led forecasts and weather literacy resources into district channels.",
     details: [
       { label: "Community", value: "80,000 students, staff, and parents" },
@@ -41,8 +43,9 @@ const partnerships: Partnership[] = [
     logo: "/partners/capital-weather-logo.png",
     logoAlt: "Capital Weather",
     panelClass: "bg-[#d7ebff] text-slate-950",
-    logoFrameClass: "h-20 w-32",
+    logoFrameClass: "h-24 w-24",
     logoClass: "h-full w-full object-contain mix-blend-multiply",
+    homepageLogoClass: "max-h-20 max-w-[12rem]",
     description: "Translating detailed forecasts into school impacts and expanding severe-weather communication across both audiences.",
     details: [
       { label: "Focus", value: "Severe-weather communication" },
@@ -60,6 +63,7 @@ const partnerships: Partnership[] = [
     panelClass: "bg-[#edf6ff] text-slate-950",
     logoFrameClass: "h-14 w-52 max-w-full",
     logoClass: "h-full w-full object-contain",
+    homepageLogoClass: "max-h-16 max-w-[12rem]",
     description: "Providing historical, current, and forecast data for research, model development, validation, and weather-risk analysis.",
     details: [
       { label: "Coverage", value: "Historical, current, and forecast weather" },
@@ -80,7 +84,7 @@ export function PartnershipSelector({ homepage = false }: { homepage?: boolean }
             <li key={partner.id}>
               <Link href={`/partnerships#${partner.id}`} className="group flex h-full flex-col items-center rounded-2xl border border-slate-200 bg-white p-6 text-center transition hover:border-blue-200 hover:bg-ice">
                 <div className="flex h-20 w-full items-center justify-center">
-                  <img src={partner.logo} alt={partner.logoAlt} className="max-h-16 max-w-[12rem] object-contain mix-blend-multiply grayscale-[35%] transition group-hover:grayscale-0" />
+                  <img src={partner.logo} alt={partner.logoAlt} className={`${partner.homepageLogoClass} object-contain mix-blend-multiply grayscale-[35%] transition group-hover:grayscale-0`} />
                 </div>
                 <p className="mt-5 text-xs font-bold uppercase tracking-[0.08em] text-bay">{partner.category}</p>
                 <h3 className="mt-1 text-lg font-bold text-ink">{partner.name}</h3>
@@ -130,7 +134,7 @@ function PartnershipRow({ partner }: { partner: Partnership }) {
 
       <div className="min-w-0 flex flex-col justify-between border-slate-200 p-6 min-[900px]:border-r xl:p-8">
         <div>
-          <h3 className="text-2xl font-medium leading-tight text-ink">{partner.name}</h3>
+          <h3 className="text-2xl font-bold leading-tight text-ink">{partner.name}</h3>
           <p className="mt-4 max-w-2xl text-base leading-7 text-slate-600">{partner.description}</p>
         </div>
       </div>
