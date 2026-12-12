@@ -589,7 +589,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
         />
       )}
 
-      <header className="home-hero relative overflow-hidden bg-navy px-5 py-8 text-white sm:px-8 sm:py-12 lg:px-12 lg:py-16">
+      <header className="home-hero relative overflow-hidden bg-navy px-5 py-6 text-white sm:px-8 sm:py-12 lg:px-12 lg:py-16">
         <Image
           src="/photography/howard-county-winter-sunset.jpg"
           alt="Snow-covered Howard County landscape beneath a winter sunset"
@@ -603,18 +603,18 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
         <div className="relative z-10 mx-auto grid w-full min-w-0 max-w-7xl items-center gap-8 lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-16">
           <div>
             <h1 className="dashboard-headline max-w-3xl text-balance text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl md:text-6xl">By students. For students.</h1>
-            <p className="mt-4 max-w-xl text-lg leading-7 text-blue-100">Live weather and school-delay outlook for Maryland students and families.</p>
-            <Link href={`/commute?county=${encodeURIComponent(district.slug)}`} className="mt-7 inline-flex min-h-12 items-center gap-2 rounded-md bg-white px-5 py-3 font-bold text-navy transition hover:bg-blue-50">
+            <p className="mt-4 hidden max-w-xl text-lg leading-7 text-blue-100 sm:block">Live weather and school-delay outlook for Maryland students and families.</p>
+            <Link href={`/commute?county=${encodeURIComponent(district.slug)}`} className="mt-5 inline-flex min-h-12 items-center gap-2 rounded-md bg-white px-5 py-3 font-bold text-navy transition hover:bg-blue-50 sm:mt-7">
               Check your commute <ArrowRight aria-hidden="true" className="h-4 w-4" />
             </Link>
           </div>
 
-          <div key={district.slug} className="county-data-in rounded-2xl border border-white/20 bg-white/10 p-5 shadow-2xl shadow-black/20 backdrop-blur-md sm:p-6">
+          <div key={district.slug} className="county-data-in rounded-2xl border border-white/20 bg-white/10 p-4 shadow-2xl shadow-black/20 backdrop-blur-md sm:p-6">
             <div className="flex items-center justify-between gap-3">
               <p className="whitespace-nowrap text-xs font-bold uppercase tracking-[0.08em] text-blue-200">Right now</p>
               <CountyPreference variant="hero" counties={marylandDistricts.map(({ slug, county }) => ({ slug, county }))} selected={district.slug} explicitCounty={Boolean(explicitCounty)} />
             </div>
-            <div className="mt-4 flex items-end gap-3">
+            <div className="mt-3 flex items-end gap-3 sm:mt-4">
               <p className="text-6xl font-extrabold leading-none tracking-tight">
                 {weather.ok && weather.data.currentTemperatureF !== null ? `${weather.data.currentTemperatureF}°` : "--"}
               </p>
@@ -625,7 +625,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
                 <TemperatureComparison weather={weather.data} />
               </p>
             ) : null}
-            <div className="mt-5 border-t border-white/15 pt-4">
+            <div className="mt-4 border-t border-white/15 pt-3 sm:mt-5 sm:pt-4">
               <p className="text-xs font-bold uppercase tracking-[0.08em] text-blue-200">{isHoward ? "HCPSS" : district.district} status</p>
               <p className="mt-1.5 flex items-center gap-2 text-xl font-bold leading-tight">
                 <span aria-hidden="true" className={`h-2.5 w-2.5 shrink-0 rounded-full ${statusDotClass(status.ok ? status.data.operationStatus : "")}`} />
@@ -636,6 +636,37 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
           </div>
         </div>
       </header>
+
+      <section id="endorsement" aria-label="Endorsement from NOAA" className="relative overflow-hidden bg-[#0a2f66] text-white">
+        <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-r from-[#0a2f66] via-[#0b4a8f] to-[#0a2f66]" />
+        <svg aria-hidden="true" className="absolute inset-0 h-full w-full opacity-[0.16]" viewBox="0 0 1200 200" preserveAspectRatio="xMidYMid slice" fill="none" stroke="white" strokeWidth="1.2">
+          <circle cx="1020" cy="250" r="120" />
+          <circle cx="1020" cy="250" r="190" />
+          <circle cx="1020" cy="250" r="260" />
+          <circle cx="1020" cy="250" r="330" />
+          <path d="M0 150 C 150 110, 300 190, 450 150 S 750 110, 900 150 S 1100 190, 1200 140" />
+          <path d="M0 175 C 150 135, 300 215, 450 175 S 750 135, 900 175 S 1100 215, 1200 165" />
+          <path d="M0 125 C 150 85, 300 165, 450 125 S 750 85, 900 125 S 1100 165, 1200 115" />
+        </svg>
+        <figure className="relative mx-auto grid max-w-7xl grid-cols-[auto_1fr] items-center gap-x-4 gap-y-3 px-5 py-4 sm:gap-x-6 sm:gap-y-1 sm:px-8 sm:py-5 lg:px-12">
+          <Image
+            src="https://www.noaa.gov/sites/default/files/styles/square_width_325/public/legacy/image/2019/Jun/LK%20Photo%201.png?h=6029cfec&itok=pCsYJ4Tv"
+            alt=""
+            width={96}
+            height={96}
+            unoptimized
+            className="col-start-1 row-start-1 aspect-square h-12 w-12 shrink-0 rounded-full object-cover ring-2 ring-white/70 sm:row-span-2 sm:h-20 sm:w-20 lg:h-24 lg:w-24"
+          />
+          <blockquote className="col-span-2 row-start-2 max-w-4xl text-sm font-medium leading-6 text-white sm:col-span-1 sm:col-start-2 sm:row-start-1 sm:text-base sm:leading-7 lg:text-[1.05rem]">
+            <p>&ldquo;Through its innovative, student-led approach, HoCo Weather Channel effectively delivers timely weather information to young people, an underserved audience that is frequently overlooked by official weather communications.&rdquo;</p>
+          </blockquote>
+          <figcaption className="col-start-2 row-start-1 text-xs leading-5 text-blue-100 sm:row-start-2 sm:text-sm">
+            <a href="https://www.noaa.gov/education/our-people/louisa-koch" className="font-bold text-white underline decoration-white/40 underline-offset-4 hover:decoration-white">Louisa Koch</a>
+            <span aria-hidden="true" className="hidden sm:inline"> · </span>
+            <span className="block sm:inline">NOAA Director of Education</span>
+          </figcaption>
+        </figure>
+      </section>
 
       <div id="today" className="page-content scroll-mt-28">
         <div key={district.slug} className="county-data-in">
@@ -649,29 +680,6 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
         </div>
         <LiveRadar />
       </div>
-
-      <section aria-label="Endorsement" className="bg-ice px-5 py-16 sm:px-8 md:py-20 lg:px-12">
-        <figure className="mx-auto max-w-3xl text-center">
-          <span aria-hidden="true" className="block font-serif text-7xl leading-none text-blue-300">&ldquo;</span>
-          <blockquote className="-mt-4 text-balance text-xl font-medium leading-relaxed text-ink sm:text-2xl md:text-[1.75rem] md:leading-[1.45]">
-            <p>Through its innovative, student-led approach, HoCo Weather Channel effectively delivers timely weather information to young people, an underserved audience that is frequently overlooked by official weather communications.</p>
-          </blockquote>
-          <figcaption className="mt-8 inline-flex items-center gap-3 text-left text-sm leading-5 text-slate-600">
-            <Image
-              src="https://www.noaa.gov/sites/default/files/styles/square_width_325/public/legacy/image/2019/Jun/LK%20Photo%201.png?h=6029cfec&itok=pCsYJ4Tv"
-              alt=""
-              width={48}
-              height={48}
-              unoptimized
-              className="aspect-square shrink-0 rounded-full object-cover"
-            />
-            <span>
-              <a href="https://www.noaa.gov/education/our-people/louisa-koch" className="block font-bold text-ink hover:text-bay hover:underline">Louisa Koch</a>
-              <span className="block">NOAA Director of Education</span>
-            </span>
-          </figcaption>
-        </figure>
-      </section>
 
       <section className="page-content bg-white py-16 md:py-20">
         <div className="mx-auto max-w-3xl text-center">
