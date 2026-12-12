@@ -28,7 +28,7 @@ const partnerships: Partnership[] = [
     description: "HoCo Weather Channel is used and broadcast by HCPSS, and together we are making weather-related school operations more transparent.",
     logo: "/partners/hcpss-logo-cropped.png",
     logoAlt: "Howard County Public School System",
-    logoClass: "max-h-20 w-auto max-w-full object-contain object-left",
+    logoClass: "max-h-20 w-auto max-w-full object-contain object-center",
     homepageLogoClass: "max-h-16 max-w-[12rem]",
     url: "https://www.hcpss.org/",
     stat: { value: "80,000", label: "students, staff, and parents" },
@@ -44,7 +44,7 @@ const partnerships: Partnership[] = [
     description: "Translating detailed forecasts into school impacts and expanding severe-weather communication across both audiences.",
     logo: "/partners/capital-weather-logo.png",
     logoAlt: "Capital Weather",
-    logoClass: "max-h-28 w-auto max-w-full object-contain object-left",
+    logoClass: "max-h-28 w-auto max-w-full object-contain object-center",
     homepageLogoClass: "max-h-20 max-w-[12rem]",
     url: "https://www.capitalweather.com/",
     stat: { value: "Mid-Atlantic", label: "audience, centered on the Washington, D.C. region" },
@@ -60,7 +60,7 @@ const partnerships: Partnership[] = [
     description: "Providing historical, current, and forecast data for research, model development, validation, and weather-risk analysis.",
     logo: "/attribution/visual-crossing-weather.png",
     logoAlt: "Powered by Visual Crossing Weather",
-    logoClass: "max-h-20 w-auto max-w-full object-contain object-left",
+    logoClass: "max-h-20 w-auto max-w-full object-contain object-center",
     homepageLogoClass: "max-h-16 max-w-[12rem]",
     url: "https://www.visualcrossing.com/",
     stat: { value: "100,000+", label: "weather stations behind its data, plus satellites and radar" },
@@ -119,12 +119,12 @@ export function PartnershipSelector({ homepage = false }: { homepage?: boolean }
 function PartnershipRow({ partner }: { partner: Partnership }) {
   return (
     <article id={partner.id} className="mx-auto grid w-full max-w-[calc(100vw-2.5rem)] scroll-mt-24 overflow-hidden rounded-2xl border border-slate-200 bg-white sm:max-w-[calc(100vw-4rem)] min-[900px]:grid-cols-[19rem_minmax(0,1fr)] lg:max-w-[min(1500px,calc(100vw-6rem))]">
-      <div className="flex min-w-0 flex-col justify-start gap-6 bg-[#d7ebff] p-6 xl:p-8">
+      <div className="flex min-w-0 flex-col items-center justify-center gap-6 bg-[#d7ebff] p-6 text-center xl:p-8">
         <div>
           <p className={`text-bay ${eyebrow}`}>{partner.category}</p>
           <h2 className="mt-2 text-2xl font-extrabold leading-tight tracking-tight text-ink">{partner.name}</h2>
         </div>
-        <div className="flex h-28 items-center justify-start">
+        <div className="flex h-28 items-center justify-center">
           <img src={partner.logo} alt={partner.logoAlt} className={`${partner.logoClass} mix-blend-multiply`} />
         </div>
       </div>
