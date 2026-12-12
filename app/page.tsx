@@ -154,6 +154,9 @@ function RiskBreakdownCard({ prediction }: { prediction: PredictionResult }) {
   );
 }
 
+const hourLabel = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", hour: "numeric" });
+const dayLabel = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", weekday: "short" });
+
 function HourlyTimeline({ weather }: { weather: WeatherSummary }) {
   const hours = weather.hourlyForecast.slice(0, 12);
   const localTime = new Intl.DateTimeFormat("en-US", {
@@ -164,33 +167,40 @@ function HourlyTimeline({ weather }: { weather: WeatherSummary }) {
 
   return (
     <section id="hourly-forecast" className="scroll-mt-24 bg-white py-7">
-      <div className="mb-5">
-        <h2 id="hourly-heading" className="text-2xl font-bold text-ink">Weather through the day</h2>
-        {(nextFreezing || nextPrecipitation) && (
-          <dl className="mt-3 flex flex-wrap gap-x-8 gap-y-3">
-            {nextFreezing && <div><dt className="text-sm text-slate-600">First hour at or below freezing</dt><dd className="font-semibold text-ink">{compactTime(nextFreezing.time)}</dd></div>}
-            {nextPrecipitation && <div><dt className="text-sm text-slate-600">First hour with 50%+ chance of precipitation</dt><dd className="font-semibold text-ink">{compactTime(nextPrecipitation.time)} · {nextPrecipitation.precipitationChance}%</dd></div>}
-          </dl>
+      <div className="mb-5 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+        <h2 id="hourly-heading" className="text-xl font-bold text-ink">Weather through the day</h2>
+        {nextPrecipitation && (
+          <p className="text-sm text-slate-600">
+            First hour with 50%+ precipitation chance: <span className="font-semibold text-ink">{hourLabel.format(new Date(nextPrecipitation.time))} · {nextPrecipitation.precipitationChance}%</span>
+          </p>
         )}
       </div>
       {hours.length === 0 ? <p className="text-sm text-slate-600">Hourly forecast unavailable.</p> : (
       <div role="region" aria-labelledby="hourly-heading" tabIndex={0} className="-mx-1 snap-x overflow-x-auto px-1 pb-3">
-        <ol className="flex w-max min-w-full">
-        {hours.map((hour) => {
-          const parts = localTime.formatToParts(new Date(hour.time));
+        <ol className="flex w-max min-w-full gap-2">
+        {hours.map((hour, index) => {
+          const date = new Date(hour.time);
+          const parts = localTime.formatToParts(date);
           const weekday = parts.find((part) => part.type === "weekday")?.value;
           const clockHour = Number(parts.find((part) => part.type === "hour")?.value);
           const weekdayTravel = weekday !== "Sat" && weekday !== "Sun";
           const window = weekdayTravel && clockHour >= 5 && clockHour < 9 ? "Morning travel" :
             weekdayTravel && clockHour >= 14 && clockHour < 17 ? "Afternoon travel" : null;
+          const newDay = index === 0 || clockHour === 0;
+          const firstFreeze = hour === nextFreezing;
           return (
-          <li key={hour.time} className={`w-44 shrink-0 snap-start px-3 py-4 md:w-48 ${window ? "bg-ice" : ""}`}>
-            <time dateTime={hour.time} className="block text-sm font-bold text-ink">{compactTime(hour.time)}</time>
-            <div className="mt-1 min-h-5 text-xs font-semibold text-bay">{window}</div>
-            <div className="mt-2 text-2xl font-bold text-ink">{hour.temperatureF}°F</div>
-            <p className="mt-1 min-h-10 text-sm leading-5 text-slate-600">{hour.shortForecast}</p>
-            <p className="mt-3 text-xs font-medium text-slate-500">
-              Precip {hour.precipitationChance == null ? "unavailable" : `${hour.precipitationChance}%`} · {hour.windSpeed}
+          <li key={hour.time} className={`w-32 shrink-0 snap-start rounded-xl border px-3.5 py-3 ${firstFreeze ? "border-sky-300 bg-sky-50" : window ? "border-blue-100 bg-ice" : "border-slate-200 bg-white"}`}>
+            <div className="flex items-baseline justify-between gap-1">
+              <time dateTime={hour.time} className="text-sm font-bold text-ink">{index === 0 ? "Now" : hourLabel.format(date)}</time>
+              {newDay && <span className="text-[11px] font-semibold uppercase text-slate-500">{dayLabel.format(date)}</span>}
+            </div>
+            <div className="mt-1 min-h-4 text-[11px] font-semibold leading-4 text-bay">
+              {firstFreeze ? <span className="inline-flex items-center gap-1 text-sky-700"><Snowflake aria-hidden="true" className="h-3 w-3" />First freeze</span> : window}
+            </div>
+            <div className="mt-1.5 text-2xl font-bold text-ink">{hour.temperatureF}°</div>
+            <p className="mt-0.5 line-clamp-2 min-h-10 text-sm leading-5 text-slate-600">{hour.shortForecast}</p>
+            <p className="mt-2 text-xs font-medium text-slate-600">
+              {hour.precipitationChance == null ? "—" : `${hour.precipitationChance}%`} · {hour.windSpeed}
             </p>
           </li>
         );})}
@@ -199,6 +209,13 @@ function HourlyTimeline({ weather }: { weather: WeatherSummary }) {
       )}
     </section>
   );
+}
+
+function statusDotClass(status: string) {
+  if (/clos|cancel/i.test(status)) return "bg-red-400";
+  if (/delay|early|dismiss|virtual|modif/i.test(status)) return "bg-amber-300";
+  if (/normal|open/i.test(status)) return "bg-emerald-400";
+  return "bg-slate-300";
 }
 
 function predictionBadgeClass(riskLevel: PredictionResult["riskLevel"]) {
@@ -223,6 +240,17 @@ function outlookBadgeClass(level: "Low" | "Medium" | "High") {
   }
 }
 
+function outlookCardClass(level: "Low" | "Medium" | "High") {
+  switch (level) {
+    case "High":
+      return "border-red-200 bg-red-50";
+    case "Medium":
+      return "border-amber-200 bg-amber-50";
+    default:
+      return "border-slate-200 bg-ice";
+  }
+}
+
 function FiveDaySchoolOutlook({ weather }: { weather: WeatherSummary }) {
   const days = weather.schoolDayOutlook ?? [];
 
@@ -230,8 +258,8 @@ function FiveDaySchoolOutlook({ weather }: { weather: WeatherSummary }) {
     <section className="bg-white py-7">
       <div className="mb-6 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-sm font-bold uppercase tracking-wide text-bay">School-week planning</p>
-          <h2 className="mt-1 flex items-center gap-2 text-2xl font-black text-ink md:text-3xl">
+          <p className="text-xs font-bold uppercase tracking-[0.08em] text-bay">School-week planning</p>
+          <h2 className="mt-1 flex items-center gap-2 text-2xl font-extrabold tracking-tight text-ink md:text-3xl">
             <CalendarDays className="h-6 w-6 text-bay" /> Five-Day School Outlook
           </h2>
         </div>
@@ -241,7 +269,7 @@ function FiveDaySchoolOutlook({ weather }: { weather: WeatherSummary }) {
       {days.length ? (
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
           {days.map((day) => (
-            <article key={day.date} className="flex min-h-64 flex-col rounded-lg bg-ice p-4">
+            <article key={day.date} className={`flex min-h-64 flex-col rounded-2xl border p-4 ${outlookCardClass(day.impactLevel)}`}>
               <div className="flex items-start justify-between gap-2">
                 <div>
                   <h3 className="font-black text-ink">{day.dayName}</h3>
@@ -251,9 +279,9 @@ function FiveDaySchoolOutlook({ weather }: { weather: WeatherSummary }) {
                   {day.impactLevel}
                 </span>
               </div>
-              <p className="mt-5 text-3xl font-black text-bay">{day.temperatureF}°</p>
+              <p className="mt-5 text-3xl font-extrabold text-ink">{day.temperatureF}°</p>
               <p className="mt-1 text-sm font-semibold leading-5 text-slate-700">{day.shortForecast}</p>
-              <p className="mt-2 text-xs font-medium text-slate-500">Precipitation {day.precipitationChance ?? 0}%</p>
+              <p className="mt-2 text-xs font-medium text-slate-600">Precipitation {day.precipitationChance ?? 0}%</p>
               <p className="mt-auto pt-5 text-xs leading-5 text-slate-600">{day.impactReason}</p>
             </article>
           ))}
@@ -293,11 +321,11 @@ function DistrictStatusCard({ status, isHoward }: { status: LoadState<HcpssStatu
     <section className="bg-white py-7 lg:pr-8">
       <div className="mb-5 flex items-start gap-4">
         <div>
-          <div className="mb-2 flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-bay">
+          <div className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.08em] text-bay">
             <School className="h-4 w-4" />
             Official {isHoward ? "HCPSS" : "District"} Status
           </div>
-          <h2 className="text-2xl font-bold text-ink md:text-3xl">
+          <h2 className="text-2xl font-extrabold tracking-tight text-ink md:text-3xl">
             {status.ok ? status.data.operationStatus : "Status unavailable"}
           </h2>
         </div>
@@ -305,8 +333,10 @@ function DistrictStatusCard({ status, isHoward }: { status: LoadState<HcpssStatu
 
       {status.ok ? (
         <>
-          <p className="mb-4 text-lg font-medium text-slate-700">{status.data.heading}</p>
-          <p className="leading-7 text-slate-600">{status.data.message}</p>
+          {!status.data.heading.toLowerCase().includes(status.data.operationStatus.toLowerCase()) && (
+            <p className="mb-3 text-lg font-medium text-slate-700">{status.data.heading}</p>
+          )}
+          <p className="leading-7 text-slate-600">{status.data.message.replace(/\s+[-–—]\s*$/, "")}</p>
           <div className="mt-5 flex flex-wrap gap-3 text-sm text-slate-500">
             <span>Update date: {status.data.updateDate ?? "Not listed"}</span>
           </div>
@@ -388,10 +418,6 @@ function WeatherCard({ weather, county }: { weather: LoadState<WeatherSummary>; 
         />
       </div>
 
-      <div className="mt-4 inline-flex rounded-full bg-blue-50 px-4 py-2 text-sm font-semibold text-bay">
-        <TemperatureComparison weather={data} />
-      </div>
-
       <div className="mt-5 space-y-4">
         {(overnightForecast || (airQuality && airQualitySummary)) && (
           <div className={`grid gap-5 ${overnightForecast && airQuality && airQualitySummary ? "md:grid-cols-2 md:gap-8" : ""}`}>
@@ -448,7 +474,7 @@ function WeatherCard({ weather, county }: { weather: LoadState<WeatherSummary>; 
         </div>}
       </div>
 
-      <p className="mt-5 text-xs leading-5 text-slate-500">
+      <p className="mt-6 text-xs leading-5 text-slate-600">
         Forecasts and alerts: National Weather Service
         {(data.yesterdayTemperatureSource === "Visual Crossing" || airQuality) ? (
           <>
@@ -560,7 +586,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
         />
       )}
 
-      <header className="home-hero relative overflow-hidden bg-navy px-5 py-6 text-white sm:px-8 sm:py-10 lg:px-12 lg:py-14">
+      <header className="home-hero relative overflow-hidden bg-navy px-5 py-8 text-white sm:px-8 sm:py-12 lg:px-12 lg:py-16">
         <Image
           src="/photography/howard-county-winter-sunset.jpg"
           alt="Snow-covered Howard County landscape beneath a winter sunset"
@@ -569,61 +595,44 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
           sizes="100vw"
           className="dashboard-skyline object-cover object-[64%_58%] sm:object-center"
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#091b36]/95 via-[#102f5c]/82 to-[#12305f]/45" />
-        <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-[#091b36]/75 via-[#091b36]/25 to-transparent lg:hidden" />
-        <div className="relative z-10 grid w-full min-w-0 gap-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:gap-12">
+        <div className="absolute inset-0 bg-gradient-to-r from-[#091b36]/95 via-[#102f5c]/75 to-[#12305f]/35" />
+        <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-[#091b36]/80 via-[#091b36]/30 to-transparent lg:hidden" />
+        <div className="relative z-10 mx-auto grid w-full min-w-0 max-w-7xl items-center gap-8 lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-16">
           <div>
-            <h1 className="dashboard-headline max-w-4xl text-balance text-3xl font-black leading-tight sm:text-4xl md:text-6xl">By students. For students.</h1>
-            <Link href={`/commute?county=${encodeURIComponent(district.slug)}`} className="mt-4 inline-flex min-h-12 items-center gap-2 rounded-md bg-white px-5 py-3 font-bold text-navy transition hover:bg-blue-50 sm:mt-7">
+            <h1 className="dashboard-headline max-w-3xl text-balance text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl md:text-6xl">By students. For students.</h1>
+            <p className="mt-4 max-w-xl text-lg leading-7 text-blue-100">Live weather and school-delay outlook for Maryland students and families.</p>
+            <Link href={`/commute?county=${encodeURIComponent(district.slug)}`} className="mt-7 inline-flex min-h-12 items-center gap-2 rounded-md bg-white px-5 py-3 font-bold text-navy transition hover:bg-blue-50">
               Check your commute <ArrowRight aria-hidden="true" className="h-4 w-4" />
             </Link>
-            <div key={district.slug} className="county-data-in mt-6 grid max-w-xl grid-cols-2 items-start gap-4 sm:gap-6">
-              <div>
-                <p className="text-sm font-semibold text-blue-200">{district.county} now</p>
-                <p className="mt-1 text-4xl font-black">
-                  {weather.ok && weather.data.currentTemperatureF !== null ? `${weather.data.currentTemperatureF}°` : "--"}
-                </p>
-                <p className="mt-1 text-sm leading-5 text-blue-100">{weather.ok ? weather.data.shortForecast ?? "Forecast unavailable" : "Weather unavailable"}</p>
-                {weather.ok ? (
-                  <p className="mt-2 text-xs font-semibold leading-5 text-blue-100">
-                    <TemperatureComparison weather={weather.data} />
-                  </p>
-                ) : null}
-              </div>
-              <div>
-                <p className="text-sm font-semibold text-blue-200">{isHoward ? "HCPSS" : district.county}</p>
-                <p className="mt-1 text-xl font-black leading-tight">{status.ok ? status.data.operationStatus : "Unavailable"}</p>
-                <p className="mt-2 text-sm text-blue-100">Updated {formatTime(status.ok ? status.data.fetchedAt : undefined)}</p>
-              </div>
+          </div>
+
+          <div key={district.slug} className="county-data-in rounded-2xl border border-white/20 bg-white/10 p-5 shadow-2xl shadow-black/20 backdrop-blur-md sm:p-6">
+            <div className="flex items-center justify-between gap-3">
+              <p className="whitespace-nowrap text-xs font-bold uppercase tracking-[0.08em] text-blue-200">Right now</p>
+              <CountyPreference variant="hero" counties={marylandDistricts.map(({ slug, county }) => ({ slug, county }))} selected={district.slug} explicitCounty={Boolean(explicitCounty)} />
+            </div>
+            <div className="mt-4 flex items-end gap-3">
+              <p className="text-6xl font-extrabold leading-none tracking-tight">
+                {weather.ok && weather.data.currentTemperatureF !== null ? `${weather.data.currentTemperatureF}°` : "--"}
+              </p>
+              <p className="pb-1 text-base font-semibold text-blue-50">{weather.ok ? weather.data.shortForecast ?? "Forecast unavailable" : "Weather unavailable"}</p>
+            </div>
+            {weather.ok ? (
+              <p className="mt-2 text-sm font-medium text-blue-100">
+                <TemperatureComparison weather={weather.data} />
+              </p>
+            ) : null}
+            <div className="mt-5 border-t border-white/15 pt-4">
+              <p className="text-xs font-bold uppercase tracking-[0.08em] text-blue-200">{isHoward ? "HCPSS" : district.district} status</p>
+              <p className="mt-1.5 flex items-center gap-2 text-xl font-bold leading-tight">
+                <span aria-hidden="true" className={`h-2.5 w-2.5 shrink-0 rounded-full ${statusDotClass(status.ok ? status.data.operationStatus : "")}`} />
+                {status.ok ? status.data.operationStatus : "Unavailable"}
+              </p>
+              <p className="mt-1 text-sm text-blue-100">Updated {formatTime(status.ok ? status.data.fetchedAt : undefined)}</p>
             </div>
           </div>
-          <figure className="max-w-xl border-l-2 border-blue-200/60 pl-4 sm:pl-6 lg:self-center">
-            <blockquote className="text-base font-medium leading-relaxed text-white sm:text-xl">
-              <p>&ldquo;Through its innovative, student-led approach, HoCo Weather Channel effectively delivers timely weather information to young people, an underserved audience that is frequently overlooked by official weather communications.&rdquo;</p>
-            </blockquote>
-            <figcaption className="mt-5 flex items-center gap-3 text-sm leading-5 text-blue-100">
-              <Image
-                src="https://www.noaa.gov/sites/default/files/styles/square_width_325/public/legacy/image/2019/Jun/LK%20Photo%201.png?h=6029cfec&itok=pCsYJ4Tv"
-                alt="Louisa Koch"
-                width={56}
-                height={56}
-                unoptimized
-                className="aspect-square shrink-0 rounded-full object-cover"
-              />
-              <span>
-                <a href="https://www.noaa.gov/education/our-people/louisa-koch" className="block font-semibold text-white underline decoration-blue-200/60 underline-offset-4">Louisa Koch</a>
-                <span className="block">NOAA Director of Education</span>
-              </span>
-            </figcaption>
-          </figure>
         </div>
       </header>
-
-      <div className="bg-white py-4">
-        <div className="page-content">
-          <CountyPreference counties={marylandDistricts.map(({ slug, county }) => ({ slug, county }))} selected={district.slug} explicitCounty={Boolean(explicitCounty)} />
-        </div>
-      </div>
 
       <div id="today" className="page-content scroll-mt-28">
         <div key={district.slug} className="county-data-in">
@@ -638,38 +647,62 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
         <LiveRadar />
       </div>
 
-      <section className="page-content page-section bg-white">
-        <div className="max-w-3xl">
-          <h2 className="text-3xl font-bold leading-tight text-ink sm:text-4xl">Built with trusted institutions.</h2>
+      <section aria-label="Endorsement" className="bg-ice px-5 py-16 sm:px-8 md:py-20 lg:px-12">
+        <figure className="mx-auto max-w-3xl text-center">
+          <span aria-hidden="true" className="block font-serif text-7xl leading-none text-blue-300">&ldquo;</span>
+          <blockquote className="-mt-4 text-balance text-xl font-medium leading-relaxed text-ink sm:text-2xl md:text-[1.75rem] md:leading-[1.45]">
+            <p>Through its innovative, student-led approach, HoCo Weather Channel effectively delivers timely weather information to young people, an underserved audience that is frequently overlooked by official weather communications.</p>
+          </blockquote>
+          <figcaption className="mt-8 inline-flex items-center gap-3 text-left text-sm leading-5 text-slate-600">
+            <Image
+              src="https://www.noaa.gov/sites/default/files/styles/square_width_325/public/legacy/image/2019/Jun/LK%20Photo%201.png?h=6029cfec&itok=pCsYJ4Tv"
+              alt=""
+              width={48}
+              height={48}
+              unoptimized
+              className="aspect-square shrink-0 rounded-full object-cover"
+            />
+            <span>
+              <a href="https://www.noaa.gov/education/our-people/louisa-koch" className="block font-bold text-ink hover:text-bay hover:underline">Louisa Koch</a>
+              <span className="block">NOAA Director of Education</span>
+            </span>
+          </figcaption>
+        </figure>
+      </section>
+
+      <section className="page-content bg-white py-16 md:py-20">
+        <div className="mx-auto max-w-3xl text-center">
+          <p className="text-xs font-bold uppercase tracking-[0.08em] text-bay">Partners</p>
+          <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-ink">Built with trusted institutions.</h2>
           <p className="mt-3 text-base leading-7 text-slate-600">HoCo Weather Channel works with school systems, weather companies, and data providers to strengthen forecasts, school-impact analysis, and weather literacy.</p>
         </div>
-        <div className="mt-6">
+        <div className="mt-10">
           <PartnershipSelector homepage />
         </div>
       </section>
 
-      <section className="bg-blue-50 px-5 py-14 sm:px-8 md:py-20 lg:px-12">
+      <section className="border-t border-slate-200 bg-white px-5 py-16 sm:px-8 md:py-20 lg:px-12">
         <div className="mx-auto max-w-7xl text-center">
-          <h2 className="mx-auto max-w-5xl text-4xl font-black leading-tight text-ink sm:text-5xl lg:text-6xl">
+          <h2 className="mx-auto max-w-4xl text-balance text-3xl font-extrabold leading-tight tracking-tight text-ink sm:text-4xl lg:text-[2.75rem]">
             <span className="block">Weather models forecast the atmosphere.</span>
             <span className="mt-2 block text-bay">We forecast its impact on people.</span>
           </h2>
-          <p className="mx-auto mt-6 max-w-3xl text-lg leading-8 text-slate-700 sm:text-xl">
+          <p className="mx-auto mt-5 max-w-2xl text-lg leading-8 text-slate-600">
             HoCo Weather Channel is building the next generation of weather intelligence: a layer that tells people what the forecast means for the decisions they face, without making them interpret it themselves.
           </p>
 
-          <div className="mt-12 grid gap-8 text-left md:grid-cols-3 md:gap-10">
-            <div className="px-2 py-3 md:px-5">
-              <h3 className="text-2xl font-black text-bay sm:text-3xl">Weather Data</h3>
-              <p className="mt-4 text-lg leading-8 text-slate-700">Bring forecasts, alerts, and local observations together to show what is changing and when.</p>
+          <div className="mt-12 grid gap-4 text-left md:grid-cols-3">
+            <div className="rounded-2xl border border-slate-200 bg-ice p-6">
+              <h3 className="text-xl font-bold text-ink">Weather Data</h3>
+              <p className="mt-2 leading-7 text-slate-600">Bring forecasts, alerts, and local observations together to show what is changing and when.</p>
             </div>
-            <div className="px-2 py-3 md:px-5">
-              <h3 className="text-2xl font-black text-bay sm:text-3xl">Impact Intelligence</h3>
-              <p className="mt-4 text-lg leading-8 text-slate-700">Evaluate snowfall, freezing rain, temperature, wind, active alerts, and conditions during the 5–9 AM school commute.</p>
+            <div className="rounded-2xl border border-slate-200 bg-ice p-6">
+              <h3 className="text-xl font-bold text-ink">Impact Intelligence</h3>
+              <p className="mt-2 leading-7 text-slate-600">Evaluate snowfall, freezing rain, temperature, wind, active alerts, and conditions during the 5–9 AM school commute.</p>
             </div>
-            <div className="px-2 py-3 md:px-5">
-              <h3 className="text-2xl font-black text-bay sm:text-3xl">Community Guidance</h3>
-              <p className="mt-4 text-lg leading-8 text-slate-700">Produce school-operation predictions, morning commute risk scores, and a factor-by-factor explanation.</p>
+            <div className="rounded-2xl border border-slate-200 bg-ice p-6">
+              <h3 className="text-xl font-bold text-ink">Community Guidance</h3>
+              <p className="mt-2 leading-7 text-slate-600">Produce school-operation predictions, morning commute risk scores, and a factor-by-factor explanation.</p>
             </div>
           </div>
 

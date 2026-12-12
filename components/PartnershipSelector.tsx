@@ -72,6 +72,32 @@ const partnerships: Partnership[] = [
 export function PartnershipSelector({ homepage = false }: { homepage?: boolean }) {
   const visiblePartners = partnerships;
 
+  if (homepage) {
+    return (
+      <div>
+        <ul className="mx-auto grid max-w-5xl gap-4 md:grid-cols-3">
+          {visiblePartners.map((partner) => (
+            <li key={partner.id}>
+              <Link href={`/partnerships#${partner.id}`} className="group flex h-full flex-col items-center rounded-2xl border border-slate-200 bg-white p-6 text-center transition hover:border-blue-200 hover:bg-ice">
+                <div className="flex h-20 w-full items-center justify-center">
+                  <img src={partner.logo} alt={partner.logoAlt} className="max-h-16 max-w-[12rem] object-contain mix-blend-multiply grayscale-[35%] transition group-hover:grayscale-0" />
+                </div>
+                <p className="mt-5 text-xs font-bold uppercase tracking-[0.08em] text-bay">{partner.category}</p>
+                <h3 className="mt-1 text-lg font-bold text-ink">{partner.name}</h3>
+                <p className="mt-2 text-sm leading-6 text-slate-600">{partner.summary}</p>
+              </Link>
+            </li>
+          ))}
+        </ul>
+        <div className="pt-8 text-center">
+          <Link href="/partnerships" className="inline-flex min-h-11 items-center gap-2 rounded-md bg-navy px-4 py-2 text-sm font-semibold text-white hover:bg-ink">
+            Explore all partnerships <ArrowRight aria-hidden="true" className="h-4 w-4 shrink-0" />
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className={homepage ? "space-y-4" : "page-content space-y-4 py-8 sm:py-10"}>
       {visiblePartners.map((partner) => <PartnershipRow key={partner.id} partner={partner} />)}
@@ -91,7 +117,7 @@ function PartnershipRow({ partner }: { partner: Partnership }) {
     <article id={partner.id} className="mx-auto grid w-full max-w-[calc(100vw-2.5rem)] overflow-hidden rounded-xl border border-slate-200 bg-white sm:max-w-[calc(100vw-4rem)] min-[900px]:min-h-[300px] min-[900px]:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)_minmax(0,1fr)] lg:max-w-[min(1500px,calc(100vw-6rem))]">
       <div className={`min-w-0 flex flex-col justify-between p-6 xl:p-8 ${partner.panelClass}`}>
         <div>
-          <h2 className="text-2xl font-normal leading-tight">{partner.category}</h2>
+          <h2 className="text-xl font-bold leading-tight">{partner.category}</h2>
           <p className="mt-3 max-w-sm text-sm leading-6 opacity-80 sm:text-base">{partner.summary}</p>
         </div>
         <div className="mt-8">
