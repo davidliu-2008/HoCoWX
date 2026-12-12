@@ -244,12 +244,12 @@ main article[class*="shadow"] {
 @media (max-width: 639px) {
   .audience-stats > div {
     display: grid;
-    grid-template-columns: 7rem minmax(0, 1fr);
+    grid-template-columns: 9.5rem minmax(0, 1fr);
     gap: 0.75rem;
     align-items: center;
     text-align: left;
   }
-  .audience-stats > div > p:first-child { font-size: 1.5rem; }
+  .audience-stats > div > p:first-child { font-size: 1.5rem; white-space: nowrap; }
   .audience-stats > div > p + p { margin: 0; }
 }
 
@@ -318,7 +318,8 @@ main article[class*="shadow"] {
 
 .page-hero h1 {
   color: white;
-  font-weight: 500 !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.02em;
 }
 
 .page-hero p {
