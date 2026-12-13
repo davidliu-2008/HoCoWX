@@ -91,7 +91,7 @@ export function PageTabs({ active, routeCounty }: { active: Tab; routeCounty?: s
     <nav className="sticky top-0 z-50 border-b border-slate-200 bg-white/95 backdrop-blur" aria-label="Main sections">
       <div className="flex min-h-16 w-full items-center gap-4 px-4 sm:px-6 lg:min-h-[4.5rem]">
         <Link href={countyHref("/")} className="flex shrink-0 items-center" aria-label="HoCo Weather Channel home">
-          <img src="/hoco-weather-channel-icon.png" alt="" width={64} height={64} className="h-12 w-12 shrink-0 object-contain lg:h-14 lg:w-14" />
+          <img src="/hoco-weather-channel-wordmark.png" alt="" width={442} height={160} className="h-9 w-auto shrink-0 object-contain lg:h-10" />
         </Link>
 
         <div className="hidden items-stretch lg:flex">
@@ -145,24 +145,24 @@ export function PageTabs({ active, routeCounty }: { active: Tab; routeCounty?: s
           })}
         </div>
 
-        <div className="ml-auto flex shrink-0 items-center gap-1">
+        <div className="ml-auto hidden shrink-0 items-center gap-1 lg:flex">
           <a href="mailto:howardcountyweather@gmail.com" className="social-nav-button" aria-label="Email HoCo Weather Channel" title="Email"><Mail aria-hidden="true" className="h-4 w-4" /></a>
           <a href="https://www.instagram.com/hocoweatherchannel/?hl=en" target="_blank" rel="noreferrer" className="social-nav-button" aria-label="HoCo Weather Channel on Instagram (opens in a new tab)" title="Instagram"><Instagram aria-hidden="true" className="h-4 w-4" /></a>
           <a href="https://open.spotify.com/show/1lq3ulTfGtY46EsGSm6VXl?si=fbfb99f380c848d5" target="_blank" rel="noreferrer" className="social-nav-button" aria-label="HoCo Weather Channel podcast (opens in a new tab)" title="Podcast"><Podcast aria-hidden="true" className="h-4 w-4" /></a>
         </div>
       </div>
 
-      <details ref={mobileMenu} className="group relative border-t border-blue-50 lg:hidden" onKeyDown={(event) => {
+      <details ref={mobileMenu} className="group absolute right-2 top-0 lg:hidden" onKeyDown={(event) => {
         if (event.key === "Escape" && event.currentTarget.open) {
           event.currentTarget.open = false;
           event.currentTarget.querySelector("summary")?.focus();
         }
       }}>
-        <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 px-5 text-[0.8125rem] font-bold text-ink">
-          <span>{mobileLinks.find((item) => item.tab === active)?.label}</span>
-          <span className="flex items-center gap-2">Menu <ChevronDown aria-hidden="true" className="h-4 w-4 group-open:rotate-180" /></span>
+        <summary className="flex h-16 cursor-pointer list-none items-center gap-2 rounded-md px-3 text-[0.8125rem] font-bold text-ink">
+          <span className="sr-only">Current page: {mobileLinks.find((item) => item.tab === active)?.label}. </span>
+          Menu <ChevronDown aria-hidden="true" className="h-4 w-4 group-open:rotate-180" />
         </summary>
-        <div className="absolute inset-x-0 top-full grid max-h-[65dvh] grid-cols-2 gap-1 overflow-y-auto border-b border-slate-200 bg-white p-2 shadow-lg">
+        <div className="fixed inset-x-0 top-16 grid max-h-[65dvh] grid-cols-2 gap-1 overflow-y-auto border-b border-slate-200 bg-white p-2 shadow-lg">
           {mobileLinks.map((item) => (
             <Link key={item.href} href={countyHref(item.href)} aria-current={active === item.tab ? "page" : undefined} className={`${menuLink} ${active === item.tab ? "bg-blue-50 text-bay" : ""}`} onClick={() => mobileMenu.current?.removeAttribute("open")}>
               {item.label}
