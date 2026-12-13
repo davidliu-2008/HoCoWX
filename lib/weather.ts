@@ -67,16 +67,19 @@ function formatHourlyPeriod(period: NwsPeriod) {
   };
 }
 
-function schoolImpactForPeriod(period: NwsPeriod) {
+export function schoolImpactForPeriod(period: Pick<NwsPeriod, "shortForecast" | "detailedForecast">) {
   const text = `${period.shortForecast} ${period.detailedForecast}`.toLowerCase();
-  const precipitation = period.probabilityOfPrecipitation?.value ?? 0;
 
-  if (/ice storm|freezing rain|blizzard|heavy snow|tornado|hurricane/.test(text)) {
+  if (/ice storm|freezing rain|blizzard|heavy snow|tornado|hurricane|flash flood/.test(text)) {
     return { level: "High" as const, reason: "Significant hazardous weather could affect school travel." };
   }
 
-  if (/snow|sleet|thunderstorm|heavy rain|damaging wind|strong wind/.test(text) || precipitation >= 60) {
-    return { level: "Medium" as const, reason: "Weather may affect arrival, dismissal, or outdoor activities." };
+  if (/snow|sleet|freezing drizzle|wintry mix|severe thunderstorm|damaging wind|strong wind/.test(text)) {
+    return { level: "Medium" as const, reason: "Weather could affect school travel or operations." };
+  }
+
+  if (/\b(?:rain|showers?|thunderstorms?)\b/.test(text)) {
+    return { level: "Low" as const, reason: "Outdoor activities may be affected." };
   }
 
   return { level: "Low" as const, reason: "No major school-day weather disruptions are indicated." };
