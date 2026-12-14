@@ -59,7 +59,7 @@ export default function AboutPage() {
               <p className="mx-auto mt-2 max-w-xs text-sm leading-6 text-blue-100">People impacted nationwide</p>
             </div>
             <div className="min-w-0">
-              <AnimatedStat target={2.2} suffix="M+" decimals={1} className="text-white" />
+              <AnimatedStat target={2.3} suffix="M+" decimals={1} className="text-white" />
               <p className="mx-auto mt-2 max-w-xs text-sm leading-6 text-blue-100">Views across weather updates, forecasts, and educational content.</p>
             </div>
           </div>
