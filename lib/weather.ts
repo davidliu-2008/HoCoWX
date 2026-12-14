@@ -237,6 +237,7 @@ export async function getWeatherSummary({
   const nextPeriods = forecast.properties.periods.slice(0, 4);
   const overnight = nextPeriods.find((period) => /tonight|overnight/i.test(period.name)) ?? null;
   const morning = chooseMorningPeriod(nextPeriods);
+  const period = overnight ?? morning ?? nextPeriods[0];
   const yesterdayTemperatureF =
     visualCrossingHistory?.yesterday ? Math.round(visualCrossingHistory.yesterday.temperatureF) : nwsYesterdayTemperatureF;
 
@@ -264,6 +265,13 @@ export async function getWeatherSummary({
       )
       .map(formatAlert),
     overnightForecast: overnight?.detailedForecast ?? overnight?.shortForecast ?? null,
+    forecastPeriod: period && {
+      name: period.name,
+      shortForecast: period.shortForecast,
+      precipitationChance: period.probabilityOfPrecipitation?.value ?? null,
+      temperatureF: period.temperature,
+      isDaytime: period.isDaytime
+    },
     morningForecast: morning?.detailedForecast ?? morning?.shortForecast ?? null,
     shortForecast: current?.shortForecast ?? nextPeriods[0]?.shortForecast ?? null,
     detailedForecast: nextPeriods[0]?.detailedForecast ?? null,

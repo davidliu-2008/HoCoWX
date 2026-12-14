@@ -4,6 +4,8 @@ import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AlertTriangle, CloudRain, ExternalLink, LoaderCircle, MapPin, School, Wind } from "lucide-react";
 import { RouteWeather } from "@/components/RouteWeather";
+import { WeatherDetail } from "@/components/WeatherDetail";
+import { simpleForecast, wetWeather, windWords } from "@/lib/forecast-language";
 
 type DistrictOption = { slug: string; county: string; latitude: number; longitude: number };
 type CommuteWindow = "morning" | "afternoon";
@@ -38,6 +40,8 @@ export function CommutePlanner({ districts, initialCounty, routeWeatherEnabled }
   const selectedDistrict = districts.find(({ slug }) => slug === county);
   const [window, setWindow] = useState<CommuteWindow>("morning");
   const [data, setData] = useState<CommuteData | null>(null);
+  const wet = wetWeather(data?.precipitationChance ?? null, data?.forecasts.join(" ") ?? null);
+  const wind = windWords(data?.windSpeed ?? null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [ready, setReady] = useState(false);
@@ -122,13 +126,27 @@ export function CommutePlanner({ districts, initialCounty, routeWeatherEnabled }
             <div className="p-6 sm:p-8">
               <p className="text-sm font-bold uppercase tracking-wide text-blue-200">{data.county}</p>
               <h2 className="mt-3 text-3xl font-bold">{data.riskLevel === "High" ? "Hazardous travel possible" : data.riskLevel === "Medium" ? "Weather may slow travel" : data.riskLevel === "Low" ? "No major travel impacts expected" : "Commute outlook unavailable"}</h2>
-              <p className="mt-4 leading-7 text-blue-100">{data.explanation}</p>
+              {data.explanation && <p className="mt-4 leading-7 text-blue-100">{data.explanation}</p>}
               <p className="mt-5 text-sm font-semibold text-blue-200">{data.forecastDate ? new Intl.DateTimeFormat("en-US", { weekday: "long", month: "long", day: "numeric", timeZone: "America/New_York" }).format(new Date(data.forecastDate)) : "Next available school commute"}</p>
             </div>
             <div className="grid gap-px bg-white/10 sm:grid-cols-2">
-              <div className="bg-white/5 p-6"><p className="flex items-center gap-2 text-sm font-bold text-blue-200"><MapPin className="h-4 w-4" />Temperature</p><p className="mt-3 text-3xl font-black">{data.temperatureLowF === null ? "Unavailable" : `${data.temperatureLowF}°–${data.temperatureHighF}°`}</p></div>
-              <div className="bg-white/5 p-6"><p className="flex items-center gap-2 text-sm font-bold text-blue-200"><CloudRain className="h-4 w-4" />Precipitation</p><p className="mt-3 text-3xl font-black">{data.precipitationChance === null ? "Unavailable" : `${data.precipitationChance}%`}</p></div>
-              <div className="bg-white/5 p-6"><p className="flex items-center gap-2 text-sm font-bold text-blue-200"><Wind className="h-4 w-4" />Wind</p><p className="mt-3 text-2xl font-black">{data.windSpeed}</p></div>
+              <div className="bg-white/5 p-6">
+                <p className="flex items-center gap-2 text-sm font-bold text-blue-200"><MapPin className="h-4 w-4" />Temperature</p>
+                <p className="mt-3 text-3xl font-black">
+                  {data.temperatureLowF === null ? "Unavailable" : data.temperatureLowF === data.temperatureHighF
+                    ? `${data.temperatureLowF}°` : `${data.temperatureLowF}°–${data.temperatureHighF}°`}
+                </p>
+              </div>
+              <div className="bg-white/5 p-6">
+                <p className="flex items-center gap-2 text-sm font-bold text-blue-200"><CloudRain className="h-4 w-4" />{wet.label}</p>
+                <div className="mt-3 text-2xl font-black">
+                  <WeatherDetail detail={wet.detail && `Highest hourly chance: ${data.precipitationChance}%`}>{wet.likelihood}</WeatherDetail>
+                </div>
+              </div>
+              <div className="bg-white/5 p-6">
+                <p className="flex items-center gap-2 text-sm font-bold text-blue-200"><Wind className="h-4 w-4" />Wind</p>
+                <div className="mt-3 text-2xl font-black"><WeatherDetail detail={wind.detail}>{wind.label}</WeatherDetail></div>
+              </div>
               <div className="bg-white/5 p-6"><p className="flex items-center gap-2 text-sm font-bold text-blue-200"><School className="h-4 w-4" />Current district status</p><p className="mt-3 text-2xl font-black">{data.status}</p><a href={data.statusUrl} target="_blank" rel="noreferrer" className="mt-3 inline-flex items-center gap-1 text-sm font-bold text-blue-200 hover:text-white">Official source <ExternalLink className="h-3.5 w-3.5" /></a></div>
             </div>
           </div>
@@ -138,7 +156,7 @@ export function CommutePlanner({ districts, initialCounty, routeWeatherEnabled }
               <ul className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-4">
                 {data.hours.map((hour) => <li key={hour.startTime} className="min-w-0 rounded-md bg-white/10 p-3">
                   <time dateTime={hour.startTime} className="text-sm font-bold">{commuteTime.format(new Date(hour.startTime))}</time>
-                  <p className="mt-1 text-sm text-blue-100">{hour.forecast} · {hour.temperatureF}°F</p>
+                  <p className="mt-1 text-sm text-blue-100">{simpleForecast(hour.forecast)} · {hour.temperatureF}°F</p>
                 </li>)}
               </ul>
               <p className="mt-3 text-xs text-blue-100">National Weather Service forecast for a point in {data.county}. Conditions can vary along your route.</p>

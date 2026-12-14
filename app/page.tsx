@@ -26,6 +26,8 @@ import { getMarylandDistrictStatus } from "@/lib/maryland-operations";
 import { getMarylandDistrict, marylandDistricts } from "@/lib/maryland-districts";
 import { createStoredImpactPrediction } from "@/lib/impact-service";
 import { getWeatherSummary } from "@/lib/weather";
+import { forecastTakeaway, simpleForecast, wetWeather, windWords } from "@/lib/forecast-language";
+import { WeatherDetail } from "@/components/WeatherDetail";
 import type { HcpssStatus, PredictionResult, WeatherSummary } from "@/lib/types";
 
 const homepageTitle = "Maryland Weather & School Closings";
@@ -95,7 +97,7 @@ function Stat({
 }: {
   icon: React.ReactNode;
   label: string;
-  value: string;
+  value: React.ReactNode;
 }) {
   return (
     <div>
@@ -163,7 +165,7 @@ function HourlyTimeline({ weather }: { weather: WeatherSummary }) {
     timeZone: "America/New_York", weekday: "short", hour: "numeric", hourCycle: "h23"
   });
   const nextFreezing = hours.find((hour) => hour.temperatureF <= 32);
-  const nextPrecipitation = hours.find((hour) => (hour.precipitationChance ?? -1) >= 50);
+  const nextPrecipitation = hours.find((hour) => (hour.precipitationChance ?? -1) >= 60);
 
   return (
     <section id="hourly-forecast" className="scroll-mt-24 bg-white py-7">
@@ -171,7 +173,8 @@ function HourlyTimeline({ weather }: { weather: WeatherSummary }) {
         <h2 id="hourly-heading" className="text-xl font-bold text-ink">Weather through the day</h2>
         {nextPrecipitation && (
           <p className="text-sm text-slate-600">
-            First hour with 50%+ precipitation chance: <span className="font-semibold text-ink">{hourLabel.format(new Date(nextPrecipitation.time))} · {nextPrecipitation.precipitationChance}%</span>
+            {simpleForecast(nextPrecipitation.shortForecast, nextPrecipitation.precipitationChance)}
+            {" · "}<span className="font-semibold text-ink">{nextPrecipitation === hours[0] ? "Now" : hourLabel.format(new Date(nextPrecipitation.time))}</span>
           </p>
         )}
       </div>
@@ -188,6 +191,8 @@ function HourlyTimeline({ weather }: { weather: WeatherSummary }) {
             weekdayTravel && clockHour >= 14 && clockHour < 17 ? "Afternoon travel" : null;
           const newDay = index === 0 || clockHour === 0;
           const firstFreeze = hour === nextFreezing;
+          const wind = windWords(hour.windSpeed, hour.windGust);
+          const wet = wetWeather(hour.precipitationChance, hour.shortForecast);
           return (
           <li key={hour.time} className={`w-32 shrink-0 snap-start rounded-xl border px-3.5 py-3 ${firstFreeze ? "border-sky-300 bg-sky-50" : window ? "border-blue-100 bg-ice" : "border-slate-200 bg-white"}`}>
             <div className="flex items-baseline justify-between gap-1">
@@ -198,10 +203,10 @@ function HourlyTimeline({ weather }: { weather: WeatherSummary }) {
               {firstFreeze ? <span className="inline-flex items-center gap-1 text-sky-700"><Snowflake aria-hidden="true" className="h-3 w-3" />First freeze</span> : window}
             </div>
             <div className="mt-1.5 text-2xl font-bold text-ink">{hour.temperatureF}°</div>
-            <p className="mt-0.5 line-clamp-2 min-h-10 text-sm leading-5 text-slate-600">{hour.shortForecast}</p>
-            <p className="mt-2 text-xs font-medium text-slate-600">
-              {hour.precipitationChance == null ? "—" : `${hour.precipitationChance}%`} · {hour.windSpeed}
-            </p>
+            <p className="mt-0.5 min-h-10 text-sm leading-5 text-slate-600">{simpleForecast(hour.shortForecast, hour.precipitationChance)}</p>
+            <div className="mt-2 text-xs font-medium text-slate-600">
+              <WeatherDetail detail={[wet.detail, wind.detail].filter(Boolean).join(" · ")}>{wind.label}</WeatherDetail>
+            </div>
           </li>
         );})}
         </ol>
@@ -280,8 +285,11 @@ function FiveDaySchoolOutlook({ weather }: { weather: WeatherSummary }) {
                 </span>
               </div>
               <p className="mt-3 text-3xl font-extrabold text-ink lg:mt-5">{day.temperatureF}°</p>
-              <p className="mt-1 text-sm font-semibold leading-5 text-slate-700">{day.shortForecast}</p>
-              <p className="mt-2 text-xs font-medium text-slate-600">Precipitation {day.precipitationChance ?? 0}%</p>
+              <div className="mt-1 text-sm font-semibold leading-5 text-slate-700">
+                <WeatherDetail detail={wetWeather(day.precipitationChance, day.shortForecast).detail}>
+                  {simpleForecast(day.shortForecast, day.precipitationChance)}
+                </WeatherDetail>
+              </div>
               <p className="mt-auto pt-3 text-xs leading-5 text-slate-600 lg:pt-5">{day.impactReason}</p>
             </article>
           ))}
@@ -376,24 +384,26 @@ function WeatherCard({ weather, county }: { weather: LoadState<WeatherSummary>; 
   ].some((text) => /\b(?:snow\w*|blizzard|winter storm|winter weather advisory)\b/i.test(text ?? ""));
   const airQuality = data.visualCrossingAirQuality;
   const airQualitySummary = airQuality && airQualityMeaning(airQuality.index);
-  const overnightForecast = (data.overnightForecast ?? data.morningForecast ?? data.detailedForecast)
-    ?.replace(/\s+(?:Calm wind|(?:North|South|East|West|Northeast|Northwest|Southeast|Southwest|Light and variable) wind (?:(?:around|up to) )?(?:\d+ to )?[1-9]?\d mph(?:, with gusts as high as [12]?\d mph)?)\./gi, (sentence) =>
-      /\b(?:[3-9]\d|\d{3,}) mph\b/.test(sentence) ? sentence : ""
-    )
-    .trim();
+  const wet = wetWeather(data.precipitationChance, data.shortForecast);
+  const condition = simpleForecast(data.shortForecast, data.precipitationChance);
+  const repeatsChance = condition === `${wet.label} ${wet.likelihood.toLowerCase()}` ||
+    condition === `Small chance of ${wet.label.toLowerCase()}`;
+  const wind = windWords(data.windSpeed, data.windGust);
+  const period = data.forecastPeriod;
+  const fullForecast = data.overnightForecast ?? data.morningForecast ?? data.detailedForecast;
 
   return (
     <section className="bg-white py-7">
-      <div className="mb-5 flex items-center justify-between gap-4">
-        <div>
-          <h2 className="flex items-center gap-2 text-xl font-bold text-ink">
-            <CloudSun className="h-5 w-5 text-bay" />
-            {county} Weather
-          </h2>
-        </div>
-        <span className="rounded-full bg-frost px-3 py-1 text-sm font-semibold text-bay">
-          {data.shortForecast ?? "Forecast"}
-        </span>
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
+        <h2 className="flex items-center gap-2 text-xl font-bold text-ink">
+          <CloudSun className="h-5 w-5 shrink-0 text-bay" />
+          {county} Weather
+        </h2>
+        {data.shortForecast && !repeatsChance && (
+          <span className="rounded-full bg-frost px-3 py-1 text-sm font-semibold text-bay">
+            {condition}
+          </span>
+        )}
       </div>
 
       <div className="grid grid-cols-2 gap-x-5 gap-y-4 sm:grid-cols-4">
@@ -404,12 +414,12 @@ function WeatherCard({ weather, county }: { weather: LoadState<WeatherSummary>; 
         />
         <Stat
           icon={<CloudSun className="h-4 w-4" />}
-          label="Precipitation chance"
-          value={data.precipitationChance === null ? "Unavailable" : `${data.precipitationChance}%`}
+          label={wet.label}
+          value={<WeatherDetail detail={wet.detail}>{wet.likelihood}</WeatherDetail>}
         />
         <Stat
           icon={<Snowflake className="h-4 w-4" />}
-          label="Expected Snow"
+          label="Snowfall"
           value={data.expectedSnowfallInches === null
             ? snowMentioned ? "Amount not reported" : "None expected"
             : `${data.expectedSnowfallInches} in`}
@@ -417,17 +427,27 @@ function WeatherCard({ weather, county }: { weather: LoadState<WeatherSummary>; 
         <Stat
           icon={<Wind className="h-4 w-4" />}
           label="Wind"
-          value={[data.windSpeed, data.windGust ? `gusts ${data.windGust}` : null].filter(Boolean).join(", ") || "Unavailable"}
+          value={<WeatherDetail detail={wind.detail}>{wind.label}</WeatherDetail>}
         />
       </div>
 
       <div className="mt-5 space-y-4">
-        {(overnightForecast || (airQuality && airQualitySummary)) && (
-          <div className={`grid gap-5 ${overnightForecast && airQuality && airQualitySummary ? "md:grid-cols-2 md:gap-8" : ""}`}>
-            {overnightForecast && (
+        {(period || (airQuality && airQualitySummary)) && (
+          <div className={`grid gap-5 ${period && airQuality && airQualitySummary ? "md:grid-cols-2 md:gap-8" : ""}`}>
+            {period && (
               <div>
-                <h3 className="mb-2 text-base font-bold text-ink">Overnight and morning forecast</h3>
-                <p className="leading-7 text-slate-600">{overnightForecast}</p>
+                <h3 className="mb-2 text-base font-bold text-ink">
+                  {period.name} · {period.isDaytime ? "High" : "Low"} {period.temperatureF}°F
+                </h3>
+                <p className="text-sm leading-6 text-slate-700">
+                  {forecastTakeaway(period.shortForecast, period.precipitationChance, fullForecast)}
+                </p>
+                {fullForecast && (
+                  <details className="mt-1 text-sm">
+                    <summary className="w-fit cursor-pointer font-semibold text-bay">Full forecast</summary>
+                    <p className="mt-2 leading-6 text-slate-600">{fullForecast}</p>
+                  </details>
+                )}
               </div>
             )}
             {airQuality && airQualitySummary && (
@@ -619,7 +639,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
               <p className="text-6xl font-extrabold leading-none tracking-tight">
                 {weather.ok && weather.data.currentTemperatureF !== null ? `${weather.data.currentTemperatureF}°` : "--"}
               </p>
-              <p className="pb-1 text-base font-semibold text-blue-50">{weather.ok ? weather.data.shortForecast ?? "Forecast unavailable" : "Weather unavailable"}</p>
+              <p className="pb-1 text-base font-semibold text-blue-50">{weather.ok ? simpleForecast(weather.data.shortForecast, weather.data.precipitationChance) : "Weather unavailable"}</p>
             </div>
             {weather.ok ? (
               <p className="mt-2 text-sm font-medium text-blue-100">

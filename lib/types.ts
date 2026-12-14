@@ -39,6 +39,13 @@ export type WeatherSummary = {
   windGust: string | null;
   alerts: WeatherAlert[];
   overnightForecast: string | null;
+  forecastPeriod?: {
+    name: string;
+    shortForecast: string;
+    precipitationChance: number | null;
+    temperatureF: number;
+    isDaytime: boolean;
+  };
   morningForecast: string | null;
   shortForecast: string | null;
   detailedForecast: string | null;

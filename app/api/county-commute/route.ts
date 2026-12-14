@@ -75,12 +75,12 @@ function commuteRisk(periods: NwsPeriod[], alerts: string[]) {
   }
 
   if (/snow|sleet|thunderstorm|heavy rain|dense fog/.test(text) || maxWind >= 30) {
-    return { level: "Medium", explanation: "Conditions could slow the trip. Check the hourly outlook for the part of the commute that affects you." };
+    return { level: "Medium", explanation: "Allow extra time for the drive." };
   }
 
   return { level: "Low", explanation: /rain|showers/.test(text)
-    ? "Rain is in the outlook, but no major travel impacts are indicated for this window."
-    : "No major weather-related travel impacts are indicated for this window." };
+    ? "Bring a rain jacket for the walk or bus stop."
+    : "" };
 }
 
 export async function GET(request: NextRequest) {
