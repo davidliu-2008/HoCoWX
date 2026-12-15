@@ -14,10 +14,10 @@ export default async function CommutePage({ searchParams }: { searchParams: Prom
   const initialCounty = marylandDistricts.find((district) => district.slug === requestedCounty)?.slug;
   const routeWeatherEnabled = Boolean(process.env.OSRM_BASE_URL || process.env.ORS_API_KEY) || process.env.NODE_ENV === "development";
   return (
-    <main id="main-content" tabIndex={-1} className="integrated-page min-h-screen w-full pb-8">
+    <main id="main-content" tabIndex={-1} className="commute-page integrated-page min-h-screen w-full pb-8">
       <PageTabs active="commute" routeCounty={initialCounty} />
-      <PageHero title="Your school commute" description={routeWeatherEnabled ? "Check weather along your drive or see the morning and afternoon outlook for your county." : "See the morning and afternoon school travel outlook for your county."} />
-      <section className="page-content page-section">
+      <PageHero title="Your school commute" description={routeWeatherEnabled ? "Check the weather on your route to school." : "See the morning and afternoon school travel outlook for your county."} />
+      <section className="page-content pb-8 pt-4 sm:pt-7">
         <CommutePlanner districts={marylandDistricts} initialCounty={initialCounty} routeWeatherEnabled={routeWeatherEnabled} />
       </section>
     </main>

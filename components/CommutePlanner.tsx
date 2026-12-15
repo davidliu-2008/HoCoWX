@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { AlertTriangle, CloudRain, ExternalLink, LoaderCircle, MapPin, School, Wind } from "lucide-react";
+import { AlertTriangle, ArrowDown, CloudRain, ExternalLink, LoaderCircle, MapPin, School, Wind } from "lucide-react";
 import { RouteWeather } from "@/components/RouteWeather";
 import { WeatherDetail } from "@/components/WeatherDetail";
 import { simpleForecast, wetWeather, windWords } from "@/lib/forecast-language";
@@ -90,20 +90,23 @@ export function CommutePlanner({ districts, initialCounty, routeWeatherEnabled }
   }
 
   return (
-    <div className="space-y-5">
-      <section className="max-w-lg">
-        <label className="block">
-          <span className="mb-2 block text-sm font-bold text-ink">Maryland county</span>
-          <select value={county} onChange={(event) => changeCounty(event.target.value)} className="min-h-12 w-full rounded-md border border-blue-200 bg-white px-4 text-base text-ink outline-none focus:border-bay focus:ring-2 focus:ring-blue-100">
+    <div className="space-y-4">
+      <div className="flex items-center justify-between gap-2">
+        <label className="min-w-0 flex-1 max-w-sm">
+          <span className="sr-only">Maryland county</span>
+          <select value={county} onChange={(event) => changeCounty(event.target.value)} className="min-h-11 w-full truncate rounded-md border border-blue-200 bg-white px-2 text-base font-semibold text-ink focus:border-bay focus:ring-2 focus:ring-blue-100">
             {districts.map((district) => <option key={district.slug} value={district.slug}>{district.county}</option>)}
           </select>
         </label>
-      </section>
+        {routeWeatherEnabled && <a href="#county-outlook-heading" aria-label="County outlook" className="inline-flex min-h-11 shrink-0 items-center gap-1 text-sm font-semibold text-bay">
+          <span className="hidden sm:inline">County outlook</span><span className="sm:hidden">Outlook</span><ArrowDown size={16} />
+        </a>}
+      </div>
 
       {ready && routeWeatherEnabled && selectedDistrict && <RouteWeather key={county} district={selectedDistrict} />}
 
       <section aria-labelledby="county-outlook-heading" className="max-w-lg pt-2">
-        <h2 id="county-outlook-heading" className="mb-3 text-2xl font-bold text-ink">County commute outlook</h2>
+        <h2 id="county-outlook-heading" className="mb-3 scroll-mt-24 text-2xl font-bold text-ink">County commute outlook</h2>
         <fieldset>
           <legend className="mb-2 text-sm font-bold text-ink">Commute window</legend>
           <div className="grid grid-cols-2 rounded-md bg-blue-50 p-1">
@@ -129,7 +132,7 @@ export function CommutePlanner({ districts, initialCounty, routeWeatherEnabled }
               {data.explanation && <p className="mt-4 leading-7 text-blue-100">{data.explanation}</p>}
               <p className="mt-5 text-sm font-semibold text-blue-200">{data.forecastDate ? new Intl.DateTimeFormat("en-US", { weekday: "long", month: "long", day: "numeric", timeZone: "America/New_York" }).format(new Date(data.forecastDate)) : "Next available school commute"}</p>
             </div>
-            <div className="grid gap-px bg-white/10 sm:grid-cols-2">
+            <div className="grid grid-cols-2 gap-px bg-white/10 max-sm:[&>div]:p-4 max-sm:[&>div>div]:text-lg max-sm:[&>div>p:not(:first-child)]:text-lg">
               <div className="bg-white/5 p-6">
                 <p className="flex items-center gap-2 text-sm font-bold text-blue-200"><MapPin className="h-4 w-4" />Temperature</p>
                 <p className="mt-3 text-3xl font-black">

@@ -219,6 +219,16 @@ main article[class*="shadow"] {
 
 .page-band { padding-inline: 1.25rem; }
 
+.commute-page { font-family: var(--font-inter, system-ui), sans-serif; }
+
+@media (max-width: 639px) {
+  .commute-page .page-hero.standard-page-hero { padding-block: 1rem; }
+  .commute-page .page-hero.standard-page-hero h1 { font-size: 1.625rem; letter-spacing: 0; }
+  .commute-page .page-hero p { margin-top: 0.25rem; font-size: 0.875rem; }
+  .commute-page .leaflet-touch .leaflet-bar a { width: 40px; height: 40px; line-height: 40px; }
+  .commute-page .leaflet-control-attribution { font-size: 10px; }
+}
+
 @supports (view-timeline-name: --mission-paragraph) and (animation-range: cover 15% cover 60%) {
   @media (prefers-reduced-motion: no-preference) {
     .mission-reading > p {

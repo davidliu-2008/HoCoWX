@@ -93,7 +93,12 @@ export async function POST(request: Request) {
         return { time: new Date(time).toISOString(), forecast: await forecastAt(point, time) };
       }));
       const sample = mostRelevantRouteSample(samples);
-      return { path: path.slice(start, end + 1), ...sample, ...routeWeatherImpact(sample.forecast) };
+      return {
+        path: path.slice(start, end + 1),
+        incomplete: samples.some(({ forecast }) => !forecast?.trim()),
+        ...sample,
+        ...routeWeatherImpact(sample.forecast)
+      };
     }));
     return NextResponse.json({ segments, minutes: Math.max(1, Math.round(route.duration / 60)), ...(useHosted ? { provider: "openrouteservice" } : {}) });
   } catch {
