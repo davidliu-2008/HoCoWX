@@ -9,6 +9,8 @@ const legend: Record<OperationStatusKind, { label: string; fill: string }> = {
   delay: { label: "Delay", fill: "#facc15" },
   closed: { label: "Closed", fill: "#f43f5e" },
   virtual: { label: "Virtual / modified", fill: "#3b82f6" },
+  break: { label: "No school (scheduled)", fill: "#a78bfa" },
+  early: { label: "Early dismissal (scheduled)", fill: "#fb923c" },
   unknown: { label: "Status unavailable", fill: "#94a3b8" }
 };
 
@@ -34,7 +36,7 @@ export function MarylandStatusMap({ reports }: { reports: MarylandOperationStatu
     <section aria-labelledby="maryland-map-heading" className="bg-white page-content py-8">
       <div className="mx-auto max-w-[1440px]">
         <h2 id="maryland-map-heading" className="text-2xl font-bold text-ink">Maryland district status map</h2>
-        <p className="mt-2 text-sm text-slate-600">Normal Operations is the default when no district-wide change is detected. Check your district’s official source for confirmation.</p>
+        <p className="mt-2 text-sm text-slate-600">Normal Operations is the default when no district-wide change is detected. Purple and orange show no-school days and early dismissals from district calendars. Check your district’s official source for confirmation.</p>
         <div className="mt-5 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(16rem,0.36fr)] lg:items-start">
           <div className="min-w-0">
             <svg aria-hidden="true" viewBox={boundaries.viewBox} className="block h-auto w-full rounded-lg bg-ice">
@@ -66,6 +68,7 @@ export function MarylandStatusMap({ reports }: { reports: MarylandOperationStatu
               <div key={selected} className="county-data-in">
                 <h3 className="text-lg font-bold text-ink">{selected}</h3>
                 <p className="mt-1 text-sm font-semibold text-slate-700">{status === "unknown" ? legend.unknown.label : report?.status}</p>
+                {(status === "break" || status === "early") && report?.matchedText && <p className="mt-2 text-sm text-slate-600">{report.matchedText}</p>}
                 {report?.checkedAt && <p className="mt-2 text-xs text-slate-600">Checked {checkedTime.format(new Date(report.checkedAt))} ET</p>}
               </div>
             </div>

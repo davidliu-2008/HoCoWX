@@ -18,6 +18,10 @@ function statusBadgeClass(statusKind: MarylandOperationStatus["statusKind"]) {
       return "bg-red-100 text-red-800 ring-red-200";
     case "virtual":
       return "bg-blue-100 text-blue-800 ring-blue-200";
+    case "break":
+      return "bg-violet-100 text-violet-800 ring-violet-200";
+    case "early":
+      return "bg-orange-100 text-orange-900 ring-orange-200";
     default:
       return "bg-slate-100 text-slate-700 ring-slate-200";
   }

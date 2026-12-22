@@ -6,6 +6,8 @@ import {
   AlertTriangle,
   CalendarDays,
   CloudSun,
+  Droplets,
+  Flower2,
   Gauge,
   School,
   Snowflake,
@@ -23,12 +25,26 @@ import { LiveRadar } from "@/components/LiveRadar";
 import { PartnershipSelector } from "@/components/PartnershipSelector";
 import { getHcpssStatus } from "@/lib/hcpss-status";
 import { getMarylandDistrictStatus } from "@/lib/maryland-operations";
+import { formatInches, type RainInfo, type RainTier } from "@/lib/rain";
+import {
+  activeBreak,
+  addDays,
+  calendarEventOn,
+  calendarNote,
+  easternDateKey,
+  formatDayKey,
+  isSchoolDay,
+  isSchoolOff,
+  occasionName,
+  type BreakWindow,
+  type CalendarEvent
+} from "@/lib/school-calendar";
 import { getMarylandDistrict, marylandDistricts } from "@/lib/maryland-districts";
 import { createStoredImpactPrediction } from "@/lib/impact-service";
 import { getWeatherSummary } from "@/lib/weather";
 import { forecastTakeaway, simpleForecast, wetWeather, windWords } from "@/lib/forecast-language";
 import { WeatherDetail } from "@/components/WeatherDetail";
-import type { HcpssStatus, PredictionResult, WeatherSummary } from "@/lib/types";
+import type { HcpssStatus, PredictionResult, SchoolDayOutlookPoint, WeatherSummary } from "@/lib/types";
 
 const homepageTitle = "Maryland Weather & School Closings";
 const homepageDescription = "Get Maryland weather forecasts, Maryland school closing updates, snow day predictions, and local weather alerts.";
@@ -256,47 +272,178 @@ function outlookCardClass(level: "Low" | "Medium" | "High") {
   }
 }
 
-function FiveDaySchoolOutlook({ weather }: { weather: WeatherSummary }) {
-  const days = weather.schoolDayOutlook ?? [];
+// Card shading deepens with expected rainfall: light sky to deep blue.
+const rainTheme: Record<RainTier, { card: string; dark: boolean; swatch: string; name: string }> = {
+  none: { card: "border-slate-200 bg-ice", dark: false, swatch: "bg-ice border-slate-300", name: "Dry" },
+  light: { card: "border-sky-200 bg-sky-50", dark: false, swatch: "bg-sky-50 border-sky-200", name: "Light" },
+  moderate: { card: "border-sky-300 bg-sky-200", dark: false, swatch: "bg-sky-200 border-sky-300", name: "Steady" },
+  heavy: { card: "border-blue-500 bg-blue-400", dark: false, swatch: "bg-blue-400 border-blue-500", name: "Heavy" },
+  "very-heavy": { card: "border-blue-950 bg-blue-900", dark: true, swatch: "bg-blue-900 border-blue-950", name: "Very heavy" }
+};
+
+type OutlookEntry = SchoolDayOutlookPoint & {
+  key: string;
+  event: CalendarEvent | null;
+  occasion: string | null;
+};
+
+function annotate(points: SchoolDayOutlookPoint[], slug: string): OutlookEntry[] {
+  return points.map((point) => {
+    const key = easternDateKey(new Date(point.date));
+    return { ...point, key, event: calendarEventOn(slug, key), occasion: occasionName(key) };
+  });
+}
+
+function entryCardClass(entry: OutlookEntry) {
+  const tier = entry.rain?.tier ?? "none";
+  if (entry.impactLevel !== "Low") return { className: outlookCardClass(entry.impactLevel), dark: false };
+  if (tier !== "none") return { className: rainTheme[tier].card, dark: rainTheme[tier].dark };
+  if (isSchoolOff(entry.event)) return { className: "border-violet-200 bg-violet-50", dark: false };
+  return { className: outlookCardClass("Low"), dark: false };
+}
+
+function OutlookBadge({ entry, dark }: { entry: OutlookEntry; dark: boolean }) {
+  if (isSchoolOff(entry.event)) {
+    return <span className={`whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-bold ${dark ? "bg-violet-200 text-violet-950" : "bg-violet-100 text-violet-900"}`}>No school</span>;
+  }
+  if (entry.event?.kind === "early") {
+    return <span className="whitespace-nowrap rounded-full bg-orange-100 px-2.5 py-1 text-xs font-bold text-orange-900">Early dismissal</span>;
+  }
+  return <span className={`whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-bold ${outlookBadgeClass(entry.impactLevel)}`}>{entry.impactLevel}</span>;
+}
+
+function RainRow({ rain, dark }: { rain: RainInfo; dark: boolean }) {
+  if (rain.tier === "none") return null;
+  const amount = formatInches(rain.inchesLow, rain.inchesHigh);
+  return (
+    <div className={`mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-bold ${dark ? "text-white" : "text-blue-950"}`}>
+      <span aria-hidden="true" className="flex gap-0.5">
+        {[1, 2, 3, 4].map((n) => (
+          <Droplets key={n} className={`h-3.5 w-3.5 ${n <= rain.drops ? "" : "opacity-25"}`} />
+        ))}
+      </span>
+      <span>{rain.label}{amount ? ` · ${amount}` : ""}</span>
+    </div>
+  );
+}
+
+function BreakStrip({ win, todayKey, slug }: { win: BreakWindow; todayKey: string; slug: string }) {
+  let lastSchoolDay = addDays(win.start, -1);
+  for (let guard = 0; guard < 10 && !isSchoolDay(slug, lastSchoolDay); guard += 1) lastSchoolDay = addDays(lastSchoolDay, -1);
+  const dots: string[] = [];
+  for (let key = addDays(win.start, -2); key <= win.reopens && dots.length < 24; key = addDays(key, 1)) dots.push(key);
+  const lead = win.dayNumber === 0
+    ? `Break begins ${formatDayKey(win.start)}. Last school day is ${formatDayKey(lastSchoolDay)}.`
+    : `Day ${win.dayNumber} of ${win.totalDays} · schools closed through ${formatDayKey(win.end)}.`;
+
+  return (
+    <div className="mb-5 rounded-2xl border border-violet-200 bg-gradient-to-r from-violet-50 via-sky-50 to-ice p-4 sm:p-5">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <p className="text-xs font-bold uppercase tracking-[0.08em] text-violet-800">{win.label}</p>
+          <p className="mt-1 text-lg font-extrabold text-ink">Schools reopen {formatDayKey(win.reopens)}</p>
+          <p className="mt-0.5 text-sm text-slate-600">{lead}</p>
+        </div>
+        <p className="text-left sm:text-right">
+          <span className="block text-3xl font-extrabold leading-none text-violet-800">{win.daysUntilReopen}</span>
+          <span className="text-xs font-semibold text-slate-600">{win.daysUntilReopen === 1 ? "day until school" : "days until school"}</span>
+        </p>
+      </div>
+      <div aria-hidden="true" className="mt-4 flex flex-wrap items-center gap-1.5">
+        {dots.map((key) => {
+          const isToday = key === todayKey;
+          const schoolDay = isSchoolDay(slug, key);
+          const color = isToday ? "bg-blue-600 ring-2 ring-blue-300" : schoolDay ? "bg-emerald-400" : key < todayKey ? "bg-violet-200" : "bg-violet-500";
+          return <span key={key} title={formatDayKey(key)} className={`rounded-full ${isToday ? "h-4 w-4" : "h-3 w-3"} ${color}`} />;
+        })}
+        <span className="ml-2 text-[11px] font-semibold text-slate-600">green = school · purple = break · blue = today</span>
+      </div>
+      <p className="sr-only">{lead} Schools reopen {formatDayKey(win.reopens)}, in {win.daysUntilReopen} days.</p>
+    </div>
+  );
+}
+
+function FiveDaySchoolOutlook({ weather, slug = "howard" }: { weather: WeatherSummary; slug?: string }) {
+  const todayKey = easternDateKey(new Date());
+  const win = activeBreak(slug, todayKey);
+  const source = win ? (weather.dailyOutlook?.length ? weather.dailyOutlook : weather.schoolDayOutlook ?? []) : weather.schoolDayOutlook ?? [];
+  const days = annotate(source, slug);
+  const heavy = days.filter((day) => day.rain && (day.rain.tier === "heavy" || day.rain.tier === "very-heavy"));
+  const wettest = heavy.reduce<OutlookEntry | null>((best, day) => ((day.rain?.inchesHigh ?? 0) > (best?.rain?.inchesHigh ?? -1) ? day : best), null);
+  let lastSchoolDay = "";
+  if (win) {
+    lastSchoolDay = addDays(win.start, -1);
+    for (let guard = 0; guard < 10 && !isSchoolDay(slug, lastSchoolDay); guard += 1) lastSchoolDay = addDays(lastSchoolDay, -1);
+  }
+  const Icon = win ? (/spring/i.test(win.label) ? Flower2 : Snowflake) : CalendarDays;
 
   return (
     <section className="bg-white py-7">
       <div className="mb-6 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.08em] text-bay">School-week planning</p>
+          <p className="text-xs font-bold uppercase tracking-[0.08em] text-bay">{win ? "Holiday planning" : "School-week planning"}</p>
           <h2 className="mt-1 flex items-center gap-2 text-2xl font-extrabold tracking-tight text-ink md:text-3xl">
-            <CalendarDays className="h-6 w-6 text-bay" /> Five-Day School Outlook
+            <Icon className="h-6 w-6 text-bay" /> {win ? `${win.label.replace(/\b\w/g, (letter) => letter.toUpperCase())} Outlook` : "Five-Day School Outlook"}
           </h2>
         </div>
-        <p className="text-sm text-slate-500">Weather impact only · NWS forecast</p>
+        <p className="text-sm text-slate-500">{win ? "Next 7 days · weather and school calendar" : "Weather impact only · NWS forecast"}</p>
       </div>
 
+      {win ? <BreakStrip win={win} todayKey={todayKey} slug={slug} /> : null}
+
+      {wettest ? (
+        <div role="note" className="mb-5 flex items-start gap-3 rounded-2xl border border-blue-300 bg-blue-50 p-4 text-blue-950">
+          <Droplets aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0 text-blue-700" />
+          <p className="text-sm leading-6">
+            <strong className="font-bold">{wettest.rain?.label} in the forecast{heavy.length > 1 ? ` for ${heavy.map((day) => day.dayName).join(" and ")}` : ` for ${wettest.dayName}`}.</strong>{" "}
+            {formatInches(wettest.rain?.inchesLow ?? null, wettest.rain?.inchesHigh ?? null) ? `Totals of ${formatInches(wettest.rain?.inchesLow ?? null, wettest.rain?.inchesHigh ?? null)} are possible. ` : ""}
+            Expect ponding and slower travel. Check the latest National Weather Service alerts before heading out.
+          </p>
+        </div>
+      ) : null}
+
       {days.length ? (
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-          {days.map((day) => (
-            <article key={day.date} className={`flex flex-col rounded-2xl border p-4 lg:min-h-64 ${outlookCardClass(day.impactLevel)}`}>
-              <div className="flex items-start justify-between gap-2">
-                <div>
-                  <h3 className="font-black text-ink">{day.dayName}</h3>
-                  <p className="mt-0.5 text-xs text-slate-500">{compactTime(day.date).split(",")[0]}</p>
+        <div className={`grid gap-3 sm:grid-cols-2 ${win ? "lg:grid-cols-4 xl:grid-cols-7" : "lg:grid-cols-5"}`}>
+          {days.map((day) => {
+            const { className, dark } = entryCardClass(day);
+            const off = isSchoolOff(day.event);
+            const baseNote = off ? [day.occasion, day.event?.label].filter(Boolean).join(" · ") : day.event?.kind === "early" ? day.event.label : day.impactReason;
+            const milestone = win && day.key === lastSchoolDay ? `Last school day before ${win.label.toLowerCase()}. ` : win && day.key === win.reopens ? "Schools reopen. " : "";
+            const note = `${milestone}${baseNote}`;
+            return (
+              <article key={day.date} className={`flex flex-col rounded-2xl border p-4 lg:min-h-64 ${className} ${dark ? "text-white" : ""}`}>
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <div>
+                    <h3 className={`font-black ${dark ? "text-white" : "text-ink"}`}>{day.dayName}</h3>
+                    <p className={`mt-0.5 text-xs ${dark ? "text-blue-100" : "text-slate-600"}`}>{compactTime(day.date).split(",")[0]}</p>
+                  </div>
+                  <OutlookBadge entry={day} dark={dark} />
                 </div>
-                <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${outlookBadgeClass(day.impactLevel)}`}>
-                  {day.impactLevel}
-                </span>
-              </div>
-              <p className="mt-3 text-3xl font-extrabold text-ink lg:mt-5">{day.temperatureF}°</p>
-              <div className="mt-1 text-sm font-semibold leading-5 text-slate-700">
-                <WeatherDetail detail={wetWeather(day.precipitationChance, day.shortForecast).detail}>
-                  {simpleForecast(day.shortForecast, day.precipitationChance)}
-                </WeatherDetail>
-              </div>
-              <p className="mt-auto pt-3 text-xs leading-5 text-slate-600 lg:pt-5">{day.impactReason}</p>
-            </article>
-          ))}
+                <p className={`mt-3 text-3xl font-extrabold lg:mt-5 ${dark ? "text-white" : "text-ink"}`}>{day.temperatureF}°</p>
+                <div className={`mt-1 text-sm font-semibold leading-5 ${dark ? "text-blue-50" : "text-slate-700"}`}>
+                  <WeatherDetail detail={wetWeather(day.precipitationChance, day.shortForecast).detail}>
+                    {simpleForecast(day.shortForecast, day.precipitationChance)}
+                  </WeatherDetail>
+                </div>
+                {day.rain ? <RainRow rain={day.rain} dark={dark} /> : null}
+                <p className={`mt-auto pt-3 text-xs leading-5 lg:pt-5 ${dark ? "text-blue-100" : "text-slate-700"}`}>{note}</p>
+              </article>
+            );
+          })}
         </div>
       ) : (
         <p className="rounded-lg bg-ice p-4 text-sm text-slate-600">The school-day outlook is temporarily unavailable.</p>
       )}
+
+      <ul aria-label="Rain shading key" className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-slate-600">
+        <li className="font-semibold text-slate-700">Rain shading:</li>
+        {(["light", "moderate", "heavy", "very-heavy"] as const).map((tier) => (
+          <li key={tier} className="flex items-center gap-1.5">
+            <span aria-hidden="true" className={`h-3 w-5 rounded-sm border ${rainTheme[tier].swatch}`} />
+            {rainTheme[tier].name}
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }
@@ -324,7 +471,7 @@ function airQualityMeaning(index: number): { label: string; meaning: string } {
   return { label: "Hazardous", meaning: "Everyone is more likely to experience health effects from air pollution." };
 }
 
-function DistrictStatusCard({ status, isHoward }: { status: LoadState<HcpssStatus>; isHoward: boolean }) {
+function DistrictStatusCard({ status, isHoward, note }: { status: LoadState<HcpssStatus>; isHoward: boolean; note: string | null }) {
   return (
     <section className="bg-white py-7 lg:pr-10">
       <div className="mb-5 flex items-start gap-4">
@@ -357,6 +504,12 @@ function DistrictStatusCard({ status, isHoward }: { status: LoadState<HcpssStatu
           The official HCPSS status page could not be reached. {status.error}
         </p>
       )}
+      {note ? (
+        <p className="mt-4 flex items-start gap-2 rounded-lg border border-violet-200 bg-violet-50 px-3 py-2.5 text-sm leading-6 text-violet-950">
+          <CalendarDays aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-violet-700" />
+          {note}
+        </p>
+      ) : null}
     </section>
   );
 }
@@ -693,12 +846,12 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
       <div id="today" className="page-content scroll-mt-28">
         <div key={district.slug} className="county-data-in">
         <div className="grid lg:grid-cols-[1.05fr_0.95fr]">
-          <DistrictStatusCard status={status} isHoward={isHoward} />
+          <DistrictStatusCard status={status} isHoward={isHoward} note={calendarNote(district.slug, easternDateKey(new Date()))} />
           <PredictionCard prediction={prediction} />
         </div>
         <WeatherCard weather={weather} county={district.county} />
         {weather.ok ? <HourlyTimeline weather={weather.data} /> : null}
-        {weather.ok ? <FiveDaySchoolOutlook weather={weather.data} /> : null}
+        {weather.ok ? <FiveDaySchoolOutlook weather={weather.data} slug={district.slug} /> : null}
         </div>
         <LiveRadar />
       </div>

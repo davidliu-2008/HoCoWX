@@ -2,8 +2,16 @@ import * as cheerio from "cheerio";
 import { unstable_cache } from "next/cache";
 import { getHcpssStatus } from "./hcpss-status";
 import { marylandDistricts, type MarylandDistrict } from "./maryland-districts";
+import {
+  calendarEventOn,
+  easternDateKey,
+  formatDayKey,
+  hasDistrictCalendar,
+  inUnloadedHolidayWindow,
+  isSchoolOff
+} from "./school-calendar";
 
-export type OperationStatusKind = "normal" | "delay" | "closed" | "virtual" | "unknown";
+export type OperationStatusKind = "normal" | "delay" | "closed" | "virtual" | "break" | "early" | "unknown";
 
 export type MarylandOperationStatus = MarylandDistrict & {
   status: string;
@@ -463,13 +471,61 @@ async function mapWithConcurrency<T, R>(items: T[], concurrency: number, mapper:
   return results;
 }
 
-export const getMarylandOperationsComparison = unstable_cache(
+const getCachedComparison = unstable_cache(
   () => mapWithConcurrency(marylandDistricts, DISTRICT_CONCURRENCY, fetchDistrictStatus),
   ["maryland-operations-comparison-v3"],
   { revalidate: CACHE_TTL_SECONDS }
 );
 
+/**
+ * Scheduled breaks, no-school days and early dismissals come from the district
+ * calendar. A live weather closure, delay or virtual day always wins over the calendar.
+ */
+export function applySchoolCalendar(report: MarylandOperationStatus, now: Date = new Date()): MarylandOperationStatus {
+  if (report.statusKind === "closed" || report.statusKind === "delay" || report.statusKind === "virtual") {
+    return report;
+  }
+
+  const key = easternDateKey(now);
+  const event = calendarEventOn(report.slug, key);
+
+  if (event && isSchoolOff(event)) {
+    return {
+      ...report,
+      status: `No school: ${event.label}`,
+      statusKind: "break",
+      matchedText: `The district calendar lists ${event.label.toLowerCase()} on ${formatDayKey(key)}.`
+    };
+  }
+
+  if (event?.kind === "early") {
+    return {
+      ...report,
+      status: `Early dismissal: ${event.label}`,
+      statusKind: "early",
+      matchedText: `The district calendar lists an early dismissal on ${formatDayKey(key)}.`
+    };
+  }
+
+  if (!hasDistrictCalendar(report.slug) && inUnloadedHolidayWindow(key)) {
+    return {
+      ...report,
+      status: "Likely on winter break (confirm with district)",
+      statusKind: "break",
+      matchedText: "This district's calendar is not loaded here yet. Most Maryland districts are closed for winter break on this date."
+    };
+  }
+
+  return report;
+}
+
+export async function getMarylandOperationsComparison() {
+  const reports = await getCachedComparison();
+  const now = new Date();
+  return reports.map((report) => applySchoolCalendar(report, now));
+}
+
 export async function getMarylandDistrictStatus(county: string) {
   const district = marylandDistricts.find((item) => item.slug === county);
-  return district ? fetchDistrictStatus(district) : null;
+  return district ? applySchoolCalendar(await fetchDistrictStatus(district)) : null;
 }

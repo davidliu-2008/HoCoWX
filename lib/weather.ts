@@ -1,4 +1,5 @@
 import type { WeatherAlert, WeatherSummary } from "./types";
+import { rainInfo } from "./rain";
 import { getVisualCrossingHistory } from "./visual-crossing";
 
 const CACHE_TTL_MS = 10 * 60 * 1000;
@@ -85,18 +86,25 @@ export function schoolImpactForPeriod(period: Pick<NwsPeriod, "shortForecast" | 
   return { level: "Low" as const, reason: "No major school-day weather disruptions are indicated." };
 }
 
-function buildSchoolDayOutlook(periods: NwsPeriod[]) {
-  return periods
-    .filter((period) => period.isDaytime)
-    .filter((period) => {
-      const day = new Date(period.startTime).getDay();
-      return day !== 0 && day !== 6;
-    })
-    .slice(0, 5)
-    .map((period) => {
-      const impact = schoolImpactForPeriod(period);
+function buildOutlookPoints(periods: NwsPeriod[]) {
+  return periods.flatMap((period, index) => {
+    if (!period.isDaytime) {
+      return [];
+    }
 
-      return {
+    const impact = schoolImpactForPeriod(period);
+    const night = periods[index + 1] && !periods[index + 1].isDaytime ? periods[index + 1] : null;
+    // A day's rain total covers the daytime period plus the night that follows it.
+    const rain = rainInfo(
+      [period, ...(night ? [night] : [])].map((item) => ({
+        shortForecast: item.shortForecast,
+        detailedForecast: item.detailedForecast,
+        chance: item.probabilityOfPrecipitation?.value ?? null
+      }))
+    );
+
+    return [
+      {
         date: period.startTime,
         dayName: new Intl.DateTimeFormat("en-US", {
           weekday: "long",
@@ -106,9 +114,24 @@ function buildSchoolDayOutlook(periods: NwsPeriod[]) {
         precipitationChance: period.probabilityOfPrecipitation?.value ?? null,
         shortForecast: period.shortForecast,
         impactLevel: impact.level,
-        impactReason: impact.reason
-      };
-    });
+        impactReason: impact.reason,
+        rain
+      }
+    ];
+  });
+}
+
+function buildSchoolDayOutlook(periods: NwsPeriod[]) {
+  return buildOutlookPoints(periods)
+    .filter((point) => {
+      const day = new Date(point.date).getDay();
+      return day !== 0 && day !== 6;
+    })
+    .slice(0, 5);
+}
+
+function buildDailyOutlook(periods: NwsPeriod[]) {
+  return buildOutlookPoints(periods).slice(0, 7);
 }
 
 function inchesFromMillimeters(value: number | null) {
@@ -278,6 +301,7 @@ export async function getWeatherSummary({
     forecastDiscussion: point.properties.forecastDiscussion ?? null,
     hourlyForecast: hourly.properties.periods.slice(0, forecastHours).map(formatHourlyPeriod),
     schoolDayOutlook: buildSchoolDayOutlook(forecast.properties.periods),
+    dailyOutlook: buildDailyOutlook(forecast.properties.periods),
     fetchedAt: new Date().toISOString()
   };
 

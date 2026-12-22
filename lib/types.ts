@@ -1,3 +1,4 @@
+import type { RainInfo } from "./rain";
 export type HcpssStatus = {
   heading: string;
   updateDate: string | null;
@@ -52,11 +53,13 @@ export type WeatherSummary = {
   forecastDiscussion: string | null;
   hourlyForecast: HourlyForecastPoint[];
   schoolDayOutlook?: SchoolDayOutlookPoint[];
+  dailyOutlook?: SchoolDayOutlookPoint[];
   fetchedAt: string;
 };
 
 export type SchoolDayOutlookPoint = {
   date: string;
+  rain?: RainInfo;
   dayName: string;
   temperatureF: number;
   precipitationChance: number | null;
