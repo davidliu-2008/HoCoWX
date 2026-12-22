@@ -1,6 +1,6 @@
 import { strict as assert } from "node:assert";
 import { test } from "node:test";
-import { formatInches, rainInfo, rainfallInches } from "./rain";
+import { formatInches, hourRainTier, rainInfo, rainfallInches } from "./rain";
 
 const day = (detailed: string, chance: number | null = 80, short = "Rain") => [{ shortForecast: short, detailedForecast: detailed, chance }];
 
@@ -46,4 +46,14 @@ test("inch ranges are described the way forecasters write them", () => {
   assert.equal(formatInches(0, 0.1), "under 0.1 in");
   assert.equal(formatInches(1, 1), "about 1 in");
   assert.equal(formatInches(null, null), null);
+});
+
+test("hourly rain tiers follow wording and chance", () => {
+  assert.equal(hourRainTier("Sunny", 0), "none");
+  assert.equal(hourRainTier("Light Rain", 60), "light");
+  assert.equal(hourRainTier("Rain", 80), "moderate");
+  assert.equal(hourRainTier("Heavy Rain", 90), "very-heavy");
+  assert.equal(hourRainTier("Rain And Thunderstorms", 80), "heavy");
+  assert.equal(hourRainTier("Rain", 10), "none");
+  assert.equal(hourRainTier("Freezing Rain", 80), "none");
 });
