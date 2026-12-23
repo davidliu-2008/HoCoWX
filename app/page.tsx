@@ -746,8 +746,16 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
               <Laurel mirrored />
             </p>
           ) : (
-            <p className="mb-5 text-sm leading-6 text-slate-600">
-              Supported by <span className="block font-semibold text-ink sm:inline">Critical Venture Partners</span>
+            <p className="mb-6 flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-sm text-slate-600">
+              Supported by
+              <Image
+                src="/partners/critical-logo.svg"
+                alt="Critical Venture Partners"
+                width={125}
+                height={35}
+                className="h-auto w-28 sm:w-[125px]"
+                unoptimized
+              />
             </p>
           )}
           <h2 className="mx-auto max-w-4xl text-balance text-3xl font-extrabold leading-tight tracking-tight text-ink sm:text-4xl lg:text-[2.75rem]">
