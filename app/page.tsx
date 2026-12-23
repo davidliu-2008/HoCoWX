@@ -735,6 +735,14 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
 
       <section className="border-t border-slate-200 bg-white px-5 py-16 sm:px-8 md:py-20 lg:px-12">
         <div className="mx-auto max-w-7xl text-center">
+          <p className="mb-6 flex items-center justify-center gap-2 text-bay">
+            <Laurel />
+            <span>
+              <span className="block font-serif text-2xl font-semibold leading-tight text-ink">The Alive Prize</span>
+              <span className="block text-xs font-bold uppercase">Finalist</span>
+            </span>
+            <Laurel mirrored />
+          </p>
           <h2 className="mx-auto max-w-4xl text-balance text-3xl font-extrabold leading-tight tracking-tight text-ink sm:text-4xl lg:text-[2.75rem]">
             <span className="block">Weather models forecast the atmosphere.</span>
             <span className="mt-2 block text-bay">We forecast its impact on people.</span>
@@ -764,5 +772,17 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
         </div>
       </section>
     </main>
+  );
+}
+
+function Laurel({ mirrored = false }: { mirrored?: boolean }) {
+  return (
+    <svg aria-hidden="true" width="30" height="52" viewBox="0 0 30 52" fill="currentColor" className={mirrored ? "-scale-x-100" : undefined}>
+      <path d="M28 50C9 43 3 23 14 9" fill="none" stroke="currentColor" strokeLinecap="round" />
+      <path d="M13 11Q12 3 21 1Q20 7 13 11Z" />
+      {[[10, 17, 18], [9, 25, -4], [11, 33, -26], [16, 41, -44], [24, 48, -61]].map(([x, y, angle]) => (
+        <path key={y} transform={`translate(${x} ${y}) rotate(${angle})`} d="M0 0Q-7 -3 -6 -11Q0 -7 0 0ZM0 0Q0 -7 7 -10Q6 -3 0 0Z" />
+      ))}
+    </svg>
   );
 }
