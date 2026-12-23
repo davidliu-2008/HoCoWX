@@ -17,8 +17,15 @@ const schoolLayer = "https://mdgeodata.md.gov/imap/rest/services/Education/MD_Ed
 type School = { properties: { OBJECTID: number; SCHOOL_NAME: string }; geometry: { coordinates: Point } };
 type District = { county: string; slug: string; latitude: number; longitude: number };
 
-export function RouteWeather({ district }: { district: District }) {
+const shortName = (district: District) => district.slug === "baltimore-county" ? district.county : district.county.replace(/ County$/, "");
+const directoryName = (district: District) => district.slug === "baltimore-county" ? district.county : district.county.replace(/ County$/, "");
+
+export function RouteWeather({ district, districts }: { district: District; districts: District[] }) {
   const { county, slug, latitude, longitude } = district;
+  const [destSlug, setDestSlug] = useState(slug);
+  const destDistrict = districts.find((option) => option.slug === destSlug) ?? district;
+  const crossCounty = destDistrict.slug !== slug;
+  const schoolsGroup = useRef<LayerGroup | null>(null);
   const container = useRef<HTMLDivElement>(null);
   const takeaway = useRef<HTMLDivElement>(null);
   const map = useRef<Map | null>(null);
@@ -37,8 +44,9 @@ export function RouteWeather({ district }: { district: District }) {
   const [schoolError, setSchoolError] = useState(false);
   const [schoolList, setSchoolList] = useState<School[]>([]);
   const [schoolId, setSchoolId] = useState("");
+  const [centerEnd, setCenterEnd] = useState(false);
   const selectedSchool = schoolList.find(({ properties }) => String(properties.OBJECTID) === schoolId);
-  const destination = selectedSchool?.geometry.coordinates ?? end;
+  const destination = selectedSchool?.geometry.coordinates ?? (centerEnd ? ([destDistrict.longitude, destDistrict.latitude] as Point) : end);
   const locked = busy || locating;
   const primary = result?.segments.find(s => s.level === "caution") ??
     result?.segments.find(s => s.level === "wet") ?? result?.segments.find(s => s.level === "unknown") ?? result?.segments[0];
@@ -52,8 +60,25 @@ export function RouteWeather({ district }: { district: District }) {
   }
 
   function chooseSchool(id: string) {
-    setSchoolId(id);
+    setSchoolId(id === "center" ? "" : id);
+    setCenterEnd(id === "center");
     setEnd(null);
+    resetForecast();
+  }
+
+  function chooseDestCounty(next: string) {
+    setDestSlug(next);
+    setSchoolId("");
+    setCenterEnd(false);
+    setEnd(null);
+    setSchoolList([]);
+    setSchoolError(false);
+    resetForecast();
+  }
+
+  function startAtCenter() {
+    setStart([longitude, latitude]);
+    setLocated(false);
     resetForecast();
   }
 
@@ -83,6 +108,13 @@ export function RouteWeather({ district }: { district: District }) {
   }
 
   useEffect(() => {
+    if (!ready || !crossCounty || start || destination) return;
+    void import("leaflet").then((L) => {
+      map.current?.fitBounds(L.latLngBounds([[latitude, longitude], [destDistrict.latitude, destDistrict.longitude]]), { padding: [40, 40], maxZoom: 11, animate: false });
+    });
+  }, [ready, crossCounty, destDistrict, latitude, longitude, start, destination]);
+
+  useEffect(() => {
     if (result) takeaway.current?.scrollIntoView({ block: "nearest" });
   }, [result]);
 
@@ -100,51 +132,62 @@ export function RouteWeather({ district }: { district: District }) {
       observer.observe(container.current);
       layer.current = L.layerGroup().addTo(instance);
       setReady(true);
-      const schools = L.layerGroup().addTo(instance);
+      schoolsGroup.current = L.layerGroup().addTo(instance);
       instance.attributionControl.addAttribution('<a href="https://mdgeodata.md.gov/imap/rest/services/Education/MD_EducationFacilities/FeatureServer/5">Maryland iMAP schools</a>');
-      const directoryCounty = slug === "baltimore-county" ? county : county.replace(/ County$/, "");
-      const schoolQuery = new URLSearchParams({
-        where: `County = '${directoryCounty.replace(/'/g, "''")}'`,
-        outFields: "OBJECTID,SCHOOL_NAME",
-        outSR: "4326",
-        f: "geojson"
-      });
-      void fetch(`${schoolLayer}?${schoolQuery}`).then(async (response) => {
-        if (!response.ok) throw new Error("Schools unavailable");
-        const { features } = await response.json() as { features?: School[] };
-        const entries = features?.filter(({ geometry, properties }) => geometry?.coordinates?.length === 2 && properties?.SCHOOL_NAME?.trim())
-          .sort((a, b) => a.properties.SCHOOL_NAME.localeCompare(b.properties.SCHOOL_NAME));
-        if (!entries?.length) throw new Error("Schools unavailable");
-        if (!active) return;
-        setSchoolList(entries);
-        function drawSchools() {
-          schools.clearLayers();
-          if (instance.getZoom() < 10) return;
-          const bounds = instance.getBounds().pad(0.15);
-          for (const { properties, geometry } of entries ?? []) {
-            if (!geometry || !properties.SCHOOL_NAME || !bounds.contains(mapPoint(geometry.coordinates))) continue;
-            const name = properties.SCHOOL_NAME;
-            const label = document.createElement("span");
-            label.textContent = name;
-            L.marker(mapPoint(geometry.coordinates), {
-              title: name, alt: name, icon: L.divIcon({
-                className: "rounded-full border-2 border-white bg-indigo-700 shadow",
-                iconSize: [14, 14]
-              })
-            }).bindTooltip(label, { permanent: instance.getZoom() >= 13, direction: "right", offset: [7, 0] })
-              .on("click", () => {
-                if (pending.current) return;
-                chooseSchool(String(properties.OBJECTID));
-              })
-              .addTo(schools);
-          }
-        }
-        instance.on("moveend", drawSchools);
-        drawSchools();
-      }).catch(() => { if (active) setSchoolError(true); });
     }).catch(() => { if (active) setError("The map could not be loaded."); });
-    return () => { active = false; observer?.disconnect(); map.current?.remove(); map.current = null; layer.current = null; };
+    return () => { active = false; observer?.disconnect(); map.current?.remove(); map.current = null; layer.current = null; schoolsGroup.current = null; };
   }, [county, slug, latitude, longitude]);
+
+  useEffect(() => {
+    const instance = map.current;
+    const schools = schoolsGroup.current;
+    if (!ready || !instance || !schools) return;
+    let active = true;
+    let drawSchools: (() => void) | undefined;
+    void import("leaflet").then((L) => {
+        const directoryCounty = directoryName(destDistrict);
+        const schoolQuery = new URLSearchParams({
+          where: `County = '${directoryCounty.replace(/'/g, "''")}'`,
+          outFields: "OBJECTID,SCHOOL_NAME",
+          outSR: "4326",
+          f: "geojson"
+        });
+        void fetch(`${schoolLayer}?${schoolQuery}`).then(async (response) => {
+          if (!response.ok) throw new Error("Schools unavailable");
+          const { features } = await response.json() as { features?: School[] };
+          const entries = features?.filter(({ geometry, properties }) => geometry?.coordinates?.length === 2 && properties?.SCHOOL_NAME?.trim())
+            .sort((a, b) => a.properties.SCHOOL_NAME.localeCompare(b.properties.SCHOOL_NAME));
+          if (!entries?.length) throw new Error("Schools unavailable");
+          if (!active) return;
+          setSchoolList(entries);
+          drawSchools = function drawSchools() {
+            schools.clearLayers();
+            if (instance.getZoom() < 10) return;
+            const bounds = instance.getBounds().pad(0.15);
+            for (const { properties, geometry } of entries ?? []) {
+              if (!geometry || !properties.SCHOOL_NAME || !bounds.contains(mapPoint(geometry.coordinates))) continue;
+              const name = properties.SCHOOL_NAME;
+              const label = document.createElement("span");
+              label.textContent = name;
+              L.marker(mapPoint(geometry.coordinates), {
+                title: name, alt: name, icon: L.divIcon({
+                  className: "rounded-full border-2 border-white bg-indigo-700 shadow",
+                  iconSize: [14, 14]
+                })
+              }).bindTooltip(label, { permanent: instance.getZoom() >= 13, direction: "right", offset: [7, 0] })
+                .on("click", () => {
+                  if (pending.current) return;
+                  chooseSchool(String(properties.OBJECTID));
+                })
+                .addTo(schools);
+            }
+          }
+          instance.on("moveend", drawSchools);
+          drawSchools();
+        }).catch(() => { if (active) setSchoolError(true); });
+    });
+    return () => { active = false; if (drawSchools) instance.off("moveend", drawSchools); schools.clearLayers(); };
+  }, [ready, destDistrict]);
 
   useEffect(() => {
     const instance = map.current;
@@ -223,23 +266,36 @@ export function RouteWeather({ district }: { district: District }) {
       <div className="min-w-0 lg:col-start-1">
         <div className="flex min-h-12 items-center gap-2 border-b border-slate-200">
           <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-bay text-xs font-bold text-white">A</span>
-          <span className="flex-1 text-sm font-medium text-ink">{start ? located ? "My location" : "Start pin" : "Set start"}</span>
+          <span className="flex-1 text-sm font-medium text-ink">{start ? located ? "My location" : "Start pin" : `Start in ${shortName(district)}`}</span>
           {start ? (
             <button type="button" aria-label="Remove start" title="Remove start" disabled={locked} className="grid h-11 w-11 place-items-center text-slate-600"
               onClick={() => { setStart(null); setLocated(false); resetForecast(); }}><X size={19} /></button>
           ) : (
-            <button type="button" disabled={locked || !ready} onClick={locate} className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-bay disabled:opacity-60">
-              {locating ? <LoaderCircle className="animate-spin" size={17} /> : <LocateFixed size={17} />}
-              {locating ? "Locating..." : "Use my location"}
-            </button>
+            <>
+              <button type="button" disabled={locked || !ready} onClick={startAtCenter} className="inline-flex min-h-11 items-center text-sm font-semibold text-bay disabled:opacity-60">
+                {shortName(district)} center
+              </button>
+              <button type="button" disabled={locked || !ready} onClick={locate} className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-bay disabled:opacity-60">
+                {locating ? <LoaderCircle className="animate-spin" size={17} /> : <LocateFixed size={17} />}
+                {locating ? "Locating..." : "My location"}
+              </button>
+            </>
           )}
         </div>
         <div className="flex min-h-12 items-center gap-2">
           <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-emerald-700 text-xs font-bold text-white">B</span>
-          <select aria-label="Destination school" value={schoolId} disabled={locked || !schoolList.length}
+          <label className="sr-only" htmlFor="destination-county">Destination county</label>
+          <select id="destination-county" value={destSlug} disabled={locked} onChange={(e) => chooseDestCounty(e.target.value)}
+            className="min-h-11 min-w-0 flex-1 truncate bg-white text-base font-medium text-ink">
+            {districts.map((option) => <option key={option.slug} value={option.slug}>{option.slug === slug ? `${option.county} (same county)` : `To ${option.county}`}</option>)}
+          </select>
+        </div>
+        <div className="flex min-h-12 items-center gap-2 pl-8">
+          <select aria-label="Destination school" value={centerEnd ? "center" : schoolId} disabled={locked}
             onChange={(e) => chooseSchool(e.target.value)}
             className="min-h-11 min-w-0 flex-1 truncate bg-white text-base font-medium text-ink disabled:opacity-100">
             <option value="">{end ? "Destination pin" : schoolError ? "Tap map for destination" : schoolList.length ? "Choose school or tap map" : "Loading schools..."}</option>
+            <option value="center">{`Center of ${shortName(destDistrict)}`}</option>
             {schoolList.map(({ properties }) => <option key={properties.OBJECTID} value={properties.OBJECTID}>{properties.SCHOOL_NAME}</option>)}
           </select>
           {destination && <button type="button" aria-label="Remove destination" title="Remove destination" disabled={locked}
