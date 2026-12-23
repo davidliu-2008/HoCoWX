@@ -600,7 +600,6 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
   return (
     <main id="main-content" tabIndex={-1} className="min-h-screen w-full bg-white pb-0">
       <PageTabs active="dashboard" routeCounty={explicitCounty?.slug} />
-      {ANNOUNCEMENTS_ENABLED && <DashboardAnnouncement />}
       {weather.ok && weather.data.alerts.length > 0 && (
         <WeatherAlertPopup
           key={JSON.stringify([district.slug, weather.data.alerts.map(({ event, headline, description }) => [event, headline, description])])}
@@ -712,6 +711,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
         <div className="mt-10">
           <PartnershipSelector homepage />
         </div>
+        {ANNOUNCEMENTS_ENABLED && <DashboardAnnouncement />}
       </section>
 
       <section className="border-t border-slate-200 bg-white px-5 py-16 sm:px-8 md:py-20 lg:px-12">
