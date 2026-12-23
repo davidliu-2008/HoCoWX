@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ANNOUNCEMENTS_ENABLED, SHOW_FULL_NOAA_TEXT } from "@/lib/site-features";
@@ -30,17 +29,6 @@ export default function AnnouncementsPage() {
               who also serves as Under Secretary of Commerce for Oceans and Atmosphere, to{" "}
               {SHOW_FULL_NOAA_TEXT && "demonstrate HoCo Weather Channel and "}discuss the future of weather intelligence and communication.
             </p>
-            <figure className="mt-6">
-              <Image
-                src="/photography/noaa-meeting-december-2026.jpg"
-                alt="David Liu posing with NOAA leadership in front of the U.S. flag and the NOAA seal"
-                width={1600}
-                height={1200}
-                sizes="(min-width: 1024px) 640px, 100vw"
-                className="h-auto w-full max-w-2xl rounded-2xl border border-slate-200 object-cover"
-              />
-              <figcaption className="mt-3 text-sm text-slate-600">David Liu with NOAA leadership, December 9, 2026.</figcaption>
-            </figure>
             {SHOW_FULL_NOAA_TEXT && (
               <>
                 <p className="mt-6 leading-7 text-slate-700">The conversation covered where forecasting is headed over the next decade, including gains in accuracy and detail, and what it will take to turn that progress into information people can act on. We also discussed the hardest parts of communicating risk: reducing false alarms, avoiding alert fatigue, targeting warnings precisely to the people they affect, and using social science to understand how people notice and respond to alerts.</p>
