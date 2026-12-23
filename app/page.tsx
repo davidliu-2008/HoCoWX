@@ -1,3 +1,4 @@
+import { hourRainTier, type RainTier } from "@/lib/rain";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -159,6 +160,15 @@ function RiskBreakdownCard({ prediction }: { prediction: PredictionResult }) {
 const hourLabel = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", hour: "numeric" });
 const dayLabel = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", weekday: "short" });
 
+// Hourly cards shade light sky to deep blue as rain gets heavier.
+const rainTheme: Record<RainTier, { card: string; dark: boolean; swatch: string; name: string }> = {
+  none: { card: "", dark: false, swatch: "bg-white border-slate-300", name: "Dry" },
+  light: { card: "border-sky-200 bg-sky-50", dark: false, swatch: "bg-sky-50 border-sky-200", name: "Light" },
+  moderate: { card: "border-sky-300 bg-sky-200", dark: false, swatch: "bg-sky-200 border-sky-300", name: "Steady" },
+  heavy: { card: "border-blue-600 bg-blue-500", dark: true, swatch: "bg-blue-500 border-blue-600", name: "Heavy" },
+  "very-heavy": { card: "border-blue-950 bg-blue-900", dark: true, swatch: "bg-blue-900 border-blue-950", name: "Very heavy" }
+};
+
 function HourlyTimeline({ weather }: { weather: WeatherSummary }) {
   const hours = weather.hourlyForecast.slice(0, 12);
   const localTime = new Intl.DateTimeFormat("en-US", {
@@ -193,18 +203,21 @@ function HourlyTimeline({ weather }: { weather: WeatherSummary }) {
           const firstFreeze = hour === nextFreezing;
           const wind = windWords(hour.windSpeed, hour.windGust);
           const wet = wetWeather(hour.precipitationChance, hour.shortForecast);
+          const tier = hourRainTier(hour.shortForecast, hour.precipitationChance);
+          const dark = rainTheme[tier].dark;
+          const base = firstFreeze ? "border-sky-300 bg-sky-50" : window ? "border-blue-100 bg-ice" : "border-slate-200 bg-white";
           return (
-          <li key={hour.time} className={`w-32 shrink-0 snap-start rounded-xl border px-3.5 py-3 ${firstFreeze ? "border-sky-300 bg-sky-50" : window ? "border-blue-100 bg-ice" : "border-slate-200 bg-white"}`}>
+          <li key={hour.time} className={`w-32 shrink-0 snap-start rounded-xl border px-3.5 py-3 ${tier !== "none" ? rainTheme[tier].card : base} ${dark ? "text-white" : ""}`}>
             <div className="flex items-baseline justify-between gap-1">
-              <time dateTime={hour.time} className="text-sm font-bold text-ink">{index === 0 ? "Now" : hourLabel.format(date)}</time>
-              {newDay && <span className="text-[11px] font-semibold uppercase text-slate-500">{dayLabel.format(date)}</span>}
+              <time dateTime={hour.time} className={`text-sm font-bold ${dark ? "text-white" : "text-ink"}`}>{index === 0 ? "Now" : hourLabel.format(date)}</time>
+              {newDay && <span className={`text-[11px] font-semibold uppercase ${dark ? "text-blue-100" : "text-slate-500"}`}>{dayLabel.format(date)}</span>}
             </div>
-            <div className="mt-1 min-h-4 text-[11px] font-semibold leading-4 text-bay">
+            <div className={`mt-1 min-h-4 text-[11px] font-semibold leading-4 ${dark ? "text-blue-100" : "text-bay"}`}>
               {firstFreeze ? <span className="inline-flex items-center gap-1 text-sky-700"><Snowflake aria-hidden="true" className="h-3 w-3" />First freeze</span> : window}
             </div>
-            <div className="mt-1.5 text-2xl font-bold text-ink">{hour.temperatureF}°</div>
-            <p className="mt-0.5 min-h-10 text-sm leading-5 text-slate-600">{simpleForecast(hour.shortForecast, hour.precipitationChance)}</p>
-            <div className="mt-2 text-xs font-medium text-slate-600">
+            <div className={`mt-1.5 text-2xl font-bold ${dark ? "text-white" : "text-ink"}`}>{hour.temperatureF}°</div>
+            <p className={`mt-0.5 min-h-10 text-sm leading-5 ${dark ? "text-blue-50" : "text-slate-600"}`}>{simpleForecast(hour.shortForecast, hour.precipitationChance)}</p>
+            <div className={`mt-2 text-xs font-medium ${dark ? "text-blue-50" : "text-slate-600"}`}>
               <WeatherDetail detail={[wet.detail, wind.detail].filter(Boolean).join(" · ")}>{wind.label}</WeatherDetail>
             </div>
           </li>
@@ -212,6 +225,15 @@ function HourlyTimeline({ weather }: { weather: WeatherSummary }) {
         </ol>
       </div>
       )}
+      <ul aria-label="Hourly rain shading key" className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-slate-600">
+        <li className="font-semibold text-slate-700">Rain shading:</li>
+        {(["light", "moderate", "heavy", "very-heavy"] as const).map((tier) => (
+          <li key={tier} className="flex items-center gap-1.5">
+            <span aria-hidden="true" className={`h-3 w-5 rounded-sm border ${rainTheme[tier].swatch}`} />
+            {rainTheme[tier].name}
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }
