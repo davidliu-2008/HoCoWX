@@ -1,4 +1,5 @@
 import { hourRainTier, type RainTier } from "@/lib/rain";
+import { SHOW_ALIVE_PRIZE_BADGE } from "@/lib/site-features";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -735,20 +736,26 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
 
       <section className="border-t border-slate-200 bg-white px-5 py-16 sm:px-8 md:py-20 lg:px-12">
         <div className="mx-auto max-w-7xl text-center">
-          <p className="mb-6 flex items-center justify-center gap-2 text-bay">
-            <Laurel />
-            <span>
-              <span className="block font-serif text-2xl font-semibold leading-tight text-ink">The Alive Prize</span>
-              <span className="block text-xs font-bold uppercase">Finalist</span>
-            </span>
-            <Laurel mirrored />
-          </p>
+          {SHOW_ALIVE_PRIZE_BADGE ? (
+            <p className="mb-6 flex items-center justify-center gap-2 text-bay">
+              <Laurel />
+              <span>
+                <span className="block font-serif text-2xl font-semibold leading-tight text-ink">The Alive Prize</span>
+                <span className="block text-xs font-bold uppercase">Finalist</span>
+              </span>
+              <Laurel mirrored />
+            </p>
+          ) : (
+            <p className="mb-5 text-sm leading-6 text-slate-600">
+              Supported by <span className="block font-semibold text-ink sm:inline">Critical Venture Partners</span>
+            </p>
+          )}
           <h2 className="mx-auto max-w-4xl text-balance text-3xl font-extrabold leading-tight tracking-tight text-ink sm:text-4xl lg:text-[2.75rem]">
             <span className="block">Weather models forecast the atmosphere.</span>
             <span className="mt-2 block text-bay">We forecast its impact on people.</span>
           </h2>
-          <p className="mx-auto mt-5 max-w-2xl text-lg leading-8 text-slate-600">
-            HoCo Weather Channel is building the next generation of weather intelligence: a layer that tells people what the forecast means for the decisions they face, without making them interpret it themselves.
+          <p className="mx-auto mt-5 max-w-3xl text-balance text-lg leading-8 text-slate-600">
+            HoCo Weather Channel is building the next generation of weather intelligence.
           </p>
 
           <div className="mt-12 grid gap-4 text-left md:grid-cols-3">
