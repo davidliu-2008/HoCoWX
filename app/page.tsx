@@ -15,8 +15,6 @@ import {
   TrendingUp,
   Wind
 } from "lucide-react";
-import { DashboardAnnouncement } from "@/components/DashboardAnnouncement";
-import { ANNOUNCEMENTS_ENABLED } from "@/lib/site-features";
 import { WeatherAlertPopup } from "@/components/WeatherAlertPopup";
 import { PageTabs } from "@/components/PageTabs";
 import { CountyPreference } from "@/components/CountyPreference";
@@ -733,7 +731,6 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
         <div className="mt-10">
           <PartnershipSelector homepage />
         </div>
-        {ANNOUNCEMENTS_ENABLED && <DashboardAnnouncement />}
       </section>
 
       <section className="border-t border-slate-200 bg-white px-5 py-16 sm:px-8 md:py-20 lg:px-12">
