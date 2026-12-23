@@ -1,5 +1,5 @@
 import { hourRainTier, type RainTier } from "@/lib/rain";
-import { SHOW_ALIVE_PRIZE_BADGE } from "@/lib/site-features";
+import { SHOW_ALIVE_PRIZE_BADGE, SHOW_CRITICAL_CREDIT } from "@/lib/site-features";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -736,7 +736,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
 
       <section className="border-t border-slate-200 bg-white px-5 py-16 sm:px-8 md:py-20 lg:px-12">
         <div className="mx-auto max-w-7xl text-center">
-          {SHOW_ALIVE_PRIZE_BADGE ? (
+          {SHOW_ALIVE_PRIZE_BADGE && (
             <p className="mb-6 flex items-center justify-center gap-2 text-bay">
               <Laurel />
               <span>
@@ -745,7 +745,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
               </span>
               <Laurel mirrored />
             </p>
-          ) : (
+          )}
+          {SHOW_CRITICAL_CREDIT && (
             <p className="mb-6 flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-sm text-slate-600">
               Supported by
               <Image
