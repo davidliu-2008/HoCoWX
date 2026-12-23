@@ -103,7 +103,7 @@ export function CommutePlanner({ districts, initialCounty, routeWeatherEnabled }
         </a>}
       </div>
 
-      {ready && routeWeatherEnabled && selectedDistrict && <RouteWeather key={county} district={selectedDistrict} />}
+      {ready && routeWeatherEnabled && selectedDistrict && <RouteWeather key={county} district={selectedDistrict} districts={districts} />}
 
       <section aria-labelledby="county-outlook-heading" className="max-w-lg pt-2">
         <h2 id="county-outlook-heading" className="mb-3 scroll-mt-24 text-2xl font-bold text-ink">County commute outlook</h2>
