@@ -105,9 +105,9 @@ export function CommutePlanner({ districts, initialCounty, routeWeatherEnabled }
 
       {ready && routeWeatherEnabled && selectedDistrict && <RouteWeather key={county} district={selectedDistrict} districts={districts} />}
 
-      <section aria-labelledby="county-outlook-heading" className="max-w-lg pt-2">
-        <h2 id="county-outlook-heading" className="mb-3 scroll-mt-24 text-2xl font-bold text-ink">County commute outlook</h2>
-        <fieldset>
+      <section aria-labelledby="county-outlook-heading" className="flex flex-col gap-4 pt-2 sm:flex-row sm:items-end sm:justify-between">
+        <h2 id="county-outlook-heading" className="scroll-mt-24 text-2xl font-bold text-ink">County commute outlook</h2>
+        <fieldset className="w-full sm:w-80">
           <legend className="mb-2 text-sm font-bold text-ink">Commute window</legend>
           <div className="grid grid-cols-2 rounded-md bg-blue-50 p-1">
             {(["morning", "afternoon"] as const).map((option) => (

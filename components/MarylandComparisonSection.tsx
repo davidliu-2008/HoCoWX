@@ -43,9 +43,13 @@ export function MarylandComparisonSection({
   comparison: LoadState<MarylandOperationStatus[]>;
 }) {
   const [changesOnly, setChangesOnly] = useState(false);
+  // Anything other than normal operations sorts to the top so changes are seen first.
+  const rank = { closed: 0, delay: 1, virtual: 2, unknown: 3, normal: 4 } as const;
   const rows = comparison.ok ? comparison.data.filter(({ statusKind }) =>
     !changesOnly || statusKind === "closed" || statusKind === "delay" || statusKind === "virtual"
-  ) : [];
+  ).map((item, index) => ({ item, index })).sort((x, y) =>
+    rank[x.item.statusKind] - rank[y.item.statusKind] || x.index - y.index
+  ).map(({ item }) => item) : [];
   return (
     <section className="mt-6 overflow-hidden bg-white page-content py-6 md:py-7">
       <div className="mb-5">

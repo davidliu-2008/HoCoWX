@@ -69,11 +69,14 @@ export default function AboutPage() {
 
       <section aria-labelledby="founding-title" className="page-band bg-white text-ink">
         <h2 id="founding-title" className="text-3xl font-medium sm:text-4xl">How it started</h2>
-        <div className="mt-6 rounded-lg bg-slate-50 px-5 py-7 sm:px-10 sm:py-12">
-        <div className="mx-auto max-w-3xl space-y-5 text-lg leading-8 text-slate-700">
-          <p className="font-semibold text-ink">
-            A 30-ton school bus can take <strong className="text-bay">12 times as long</strong> to stop on ice or snow.
+        <div className="mt-6 grid gap-8 rounded-lg bg-slate-50 px-5 py-7 sm:px-10 sm:py-12 lg:grid-cols-[minmax(0,0.7fr)_minmax(0,1.3fr)] lg:gap-14">
+        <div className="flex flex-col justify-center rounded-xl bg-navy p-8 text-white">
+          <p className="text-7xl font-black leading-none sm:text-8xl">12×</p>
+          <p className="mt-4 text-xl font-semibold leading-8 text-blue-100">
+            A 30-ton school bus can take 12 times as long to stop on ice or snow.
           </p>
+        </div>
+        <div className="space-y-5 text-lg leading-8 text-slate-700">
           <p>
             Weather information has long been technical and delivered through a top-down system led by experts. {" "}
             <a href="https://repository.library.noaa.gov/view/noaa/67719" target="_blank" rel="noreferrer" className="font-semibold text-bay underline underline-offset-4">
@@ -110,21 +113,21 @@ export default function AboutPage() {
 
         <div className="mt-7 grid gap-4 md:grid-cols-3">
           <article className="rounded-lg bg-white p-6">
-            <p className="text-sm font-bold uppercase tracking-wide text-bay">Founder</p>
-            <h3 className="mt-3 text-2xl font-black text-ink">David Liu</h3>
-            <p className="mt-1 text-sm font-bold text-bay">Class of 2027</p>
+            <p className="mb-3 text-sm font-bold uppercase tracking-wide text-bay">Founder</p>
+            <div className="flex items-center gap-3"><span aria-hidden="true" className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-navy text-base font-bold text-white">DL</span><div><h3 className="text-2xl font-black leading-tight text-ink">David Liu</h3>
+            <p className="text-sm font-bold text-bay">Class of 2027</p></div></div>
             <p className="mt-3 text-sm leading-6 text-slate-600">Leads forecasting, school operation predictions, weather literacy, partnerships, and the overall direction of HoCo Weather Channel.</p>
           </article>
           <article className="rounded-lg bg-white p-6">
-            <p className="text-sm font-bold uppercase tracking-wide text-bay">Co-founder</p>
-            <h3 className="mt-3 text-2xl font-black text-ink">Zia Kapadia</h3>
-            <p className="mt-1 text-sm font-bold text-bay">Class of 2030</p>
+            <p className="mb-3 text-sm font-bold uppercase tracking-wide text-bay">Co-founder</p>
+            <div className="flex items-center gap-3"><span aria-hidden="true" className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-navy text-base font-bold text-white">ZK</span><div><h3 className="text-2xl font-black leading-tight text-ink">Zia Kapadia</h3>
+            <p className="text-sm font-bold text-bay">Class of 2030</p></div></div>
             <p className="mt-3 text-sm leading-6 text-slate-600">Supports the continued development of the channel and its student-centered weather communication work.</p>
           </article>
           <article className="rounded-lg bg-white p-6">
-            <p className="text-sm font-bold uppercase tracking-wide text-bay">Photographer</p>
-            <h3 className="mt-3 text-2xl font-black text-ink">Ricky He</h3>
-            <p className="mt-1 text-sm font-bold text-bay">Class of 2029</p>
+            <p className="mb-3 text-sm font-bold uppercase tracking-wide text-bay">Photographer</p>
+            <div className="flex items-center gap-3"><span aria-hidden="true" className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-navy text-base font-bold text-white">RH</span><div><h3 className="text-2xl font-black leading-tight text-ink">Ricky He</h3>
+            <p className="text-sm font-bold text-bay">Class of 2029</p></div></div>
             <p className="mt-3 text-sm leading-6 text-slate-600">Documents local weather and seasonal conditions through photography used across HoCo Weather Channel.</p>
           </article>
         </div>

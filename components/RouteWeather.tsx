@@ -266,7 +266,7 @@ export function RouteWeather({ district, districts }: { district: District; dist
       <div className="min-w-0 lg:col-start-1">
         <div className="flex min-h-12 items-center gap-2 border-b border-slate-200">
           <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-bay text-xs font-bold text-white">A</span>
-          <span className="flex-1 text-sm font-medium text-ink">{start ? located ? "My location" : "Start pin" : `Start in ${shortName(district)}`}</span>
+          <span className="flex-1 text-sm font-medium text-ink">{start ? located ? "My location" : "Start pin" : "Start"}</span>
           {start ? (
             <button type="button" aria-label="Remove start" title="Remove start" disabled={locked} className="grid h-11 w-11 place-items-center text-slate-600"
               onClick={() => { setStart(null); setLocated(false); resetForecast(); }}><X size={19} /></button>
