@@ -76,14 +76,14 @@ const partnerships: Partnership[] = [
     category: "Venture capital firm",
     name: "Critical Venture Partners",
     shortName: "Critical",
-    description: "Critical Venture Partners supports young founders. A co-founder of the firm offered to mentor David Liu as he develops HoCo Weather Channel for students and families.",
+    description: "Early-stage venture support for HoCo Weather Channel founder David Liu, selected for the Alive cohort.",
     logo: "/partners/critical-logo.svg",
     logoAlt: "Critical Venture Partners",
     logoClass: "w-48 max-w-full object-contain",
     url: "https://www.critical.vc/",
-    stat: { heading: "Support", value: "Mentorship", label: "for a student founder" },
-    focus: "Weather communication for schools",
-    partnership: "Guidance from a Critical co-founder"
+    stat: { heading: "Recognition", value: "Semifinalist", label: "$100,000 Alive Prize" },
+    focus: "Weather intelligence for schools and transportation",
+    partnership: "Founder mentorship and access to cohort resources"
   }
 ];
 
