@@ -1,18 +1,7 @@
 import { AnimatedStat } from "@/components/AnimatedStat";
 import { PageTabs } from "@/components/PageTabs";
 import { PageHero } from "@/components/PageHero";
-
-type PollOption = {
-  label: string;
-  votes: number;
-  percent: number;
-};
-
-type StudentPoll = {
-  question: string;
-  category: "School Operations" | "Seasonal Weather" | "Community Weather";
-  options: PollOption[];
-};
+import { PollGrid, type StudentPoll } from "@/components/PollGrid";
 
 const polls: StudentPoll[] = [
   {
@@ -160,45 +149,8 @@ const polls: StudentPoll[] = [
 ];
 
 const getPollTotal = (poll: StudentPoll) => poll.options.reduce((total, option) => total + option.votes, 0);
-const sortedPolls = [...polls].sort((first, second) => getPollTotal(second) - getPollTotal(first));
 const totalVotes = polls.reduce((total, poll) => total + getPollTotal(poll), 0);
-const largestPoll = getPollTotal(sortedPolls[0]);
-
-function PollCard({ poll, index }: { poll: StudentPoll; index: number }) {
-  const total = poll.options.reduce((sum, option) => sum + option.votes, 0);
-  const leadingOption = poll.options.reduce((leader, option) => option.votes > leader.votes ? option : leader);
-
-  return (
-    <article className="rounded-lg bg-white p-5 shadow-panel transition duration-200 hover:-translate-y-1">
-      <div className="flex items-start justify-between gap-4">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-wide text-bay">Poll {index + 1} · {poll.category}</p>
-          <h2 className="mt-2 text-xl font-bold text-ink">{poll.question}</h2>
-        </div>
-        <span className="shrink-0 rounded-full bg-blue-50 px-3 py-1 text-sm font-semibold text-bay">
-          {total.toLocaleString()} votes
-        </span>
-      </div>
-
-      <div className="mt-5 space-y-4">
-        {poll.options.map((option) => (
-          <div key={option.label}>
-            <div className="mb-1.5 flex items-center justify-between gap-3 text-sm">
-              <span className="font-semibold text-slate-700">{option.label}</span>
-              <span className="text-slate-500">{option.votes.toLocaleString()} votes · {option.percent}%</span>
-            </div>
-            <div className="h-2.5 overflow-hidden rounded-full bg-blue-50">
-              <div
-                className={option === leadingOption ? "h-full rounded-full bg-bay" : "h-full rounded-full bg-blue-300"}
-                style={{ width: `${option.percent}%` }}
-              />
-            </div>
-          </div>
-        ))}
-      </div>
-    </article>
-  );
-}
+const largestPoll = Math.max(...polls.map(getPollTotal));
 
 export const metadata = {
   title: "Student Prediction Lab | HoCo Weather Channel",
@@ -237,9 +189,7 @@ export default function StudentPollsPage() {
         </div>
       </section>
 
-      <section className="page-content grid gap-5 pb-8 lg:grid-cols-2 xl:grid-cols-3">
-        {sortedPolls.map((poll, index) => <PollCard key={`${poll.question}-${index}`} poll={poll} index={index} />)}
-      </section>
+      <PollGrid polls={polls} />
     </main>
   );
 }
