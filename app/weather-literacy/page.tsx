@@ -185,8 +185,6 @@ export default function WeatherLiteracyPage() {
           <Resource href="https://www.weather.gov/safety/winter" icon={<School className="h-5 w-5 text-bay" />} title="Winter Weather Safety">Official definitions, preparation guidance, and safety actions.</Resource>
         </div>
       </section>
-
-      <aside className="flex gap-4 border-l-4 border-bay bg-white px-5 py-5 text-sm leading-6 text-slate-600"><CloudSnow className="mt-0.5 h-5 w-5 shrink-0 text-bay" /><p>This guide is educational and does not replace official alerts, emergency instructions, or school-operation announcements. Follow the National Weather Service, local authorities, and the applicable school district during hazardous weather.</p></aside>
     </main>
   );
 }
