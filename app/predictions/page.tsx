@@ -77,33 +77,36 @@ export default async function PredictionsPage({ searchParams }: { searchParams: 
       {prediction ? (
         <>
           <section className="page-content py-6 sm:py-8">
-            <div className="mx-auto grid w-full max-w-[calc(100vw-2.5rem)] overflow-hidden rounded-xl border border-slate-200 bg-white sm:max-w-[calc(100vw-4rem)] lg:max-w-[min(1500px,calc(100vw-6rem))] xl:grid-cols-[minmax(0,0.82fr)_minmax(0,1.18fr)] 2xl:min-h-[360px] 2xl:grid-cols-[minmax(0,0.82fr)_minmax(0,1.18fr)_minmax(0,1fr)]">
-              <div className="min-w-0 flex flex-col justify-between bg-navy p-7 text-white sm:p-9">
-                <div>
-                  <h2 className="text-2xl font-semibold text-white">Why we made this call</h2>
-                  <p className="mt-5 text-lg leading-8 text-blue-100">{prediction.explanation}</p>
+            <div className="mx-auto grid w-full max-w-[calc(100vw-2.5rem)] overflow-hidden rounded-xl border border-slate-200 bg-white sm:max-w-[calc(100vw-4rem)] lg:max-w-[min(1500px,calc(100vw-6rem))] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
+              <div className="min-w-0 bg-navy p-7 text-white sm:p-9">
+                <p className="text-sm font-bold uppercase tracking-wide text-blue-200">Impact score</p>
+                <div className="mt-3 flex flex-wrap items-end gap-x-4 gap-y-2">
+                  <strong className="text-7xl font-black leading-none sm:text-8xl">{prediction.confidence}</strong>
+                  <span className="pb-2 text-xl font-semibold text-blue-200">/ 100</span>
+                  <span className={`mb-2 rounded-full px-3 py-1 text-sm font-bold ${badgeClass(prediction.riskLevel)}`}>{prediction.riskLevel} risk</span>
                 </div>
+                <RiskScale score={prediction.confidence} />
+                <h2 className="mt-8 text-2xl font-semibold text-white">Why we made this call</h2>
+                <p className="mt-3 text-lg leading-8 text-blue-100">{prediction.explanation}</p>
               </div>
 
-              <div className="min-w-0 border-slate-200 p-7 sm:p-9 lg:border-r">
+              <div className="min-w-0 p-7 sm:p-9">
                 <p className="text-sm font-bold uppercase tracking-wide text-bay">Evidence</p>
-                <h3 className="mt-4 text-2xl font-medium text-ink sm:text-3xl">Weather signals shaping this result</h3>
-                <div className="mt-8 divide-y divide-slate-200">
+                <h3 className="mt-3 text-2xl font-semibold text-ink sm:text-3xl">Weather signals shaping this result</h3>
+                <ul className="mt-6 space-y-3">
                   {prediction.topFactors.map((factor) => (
-                    <div key={factor} className="py-5 first:pt-0">
+                    <li key={factor} className="flex items-start gap-3 rounded-lg bg-ice px-4 py-3.5">
+                      <span aria-hidden="true" className="mt-2 h-2 w-2 shrink-0 rounded-full bg-bay" />
                       <p className="text-base font-semibold leading-7 text-slate-700">{factor}</p>
-                    </div>
+                    </li>
                   ))}
-                </div>
-              </div>
-
-              <div className="min-w-0 border-t border-slate-200 p-7 sm:p-9 xl:col-span-2 2xl:col-span-1 2xl:border-t-0">
-                <p className="text-sm font-bold uppercase tracking-wide text-slate-500">Model outputs</p>
-                <div className="mt-5 grid gap-5 md:grid-cols-2 2xl:grid-cols-1">
-                  <ScoreBar label="Impact score" score={prediction.confidence} note={prediction.riskLevel} />
-                  {prediction.morningCommuteRisk.available !== false && <ScoreBar label="Morning commute" score={prediction.morningCommuteRisk.score} note={prediction.morningCommuteRisk.label} />}
-                </div>
-                <p className="mt-6 border-t border-slate-200 pt-5 text-sm leading-6 text-slate-600">These scores summarize forecast hazards on a scale of 0 to 100. They are not probabilities of a delay or closure.</p>
+                </ul>
+                {prediction.morningCommuteRisk.available !== false && (
+                  <div className="mt-8 border-t border-slate-200 pt-6">
+                    <ScoreBar label="Morning commute" score={prediction.morningCommuteRisk.score} note={prediction.morningCommuteRisk.label} />
+                  </div>
+                )}
+                <p className="mt-6 text-sm leading-6 text-slate-600">Scores summarize forecast hazards on a scale of 0 to 100. They are not probabilities of a delay or closure.</p>
               </div>
             </div>
           </section>
@@ -153,20 +156,23 @@ export default async function PredictionsPage({ searchParams }: { searchParams: 
               <h2 className="text-3xl font-black text-ink sm:text-4xl">2026 Predictions</h2>
               <p className="mx-auto mt-4 max-w-3xl text-base leading-7 text-slate-600">Selected past calls and their recorded outcomes. This is not an accuracy rate or a record of every school day. Final decisions are made by the school district.</p>
 
-              <div className="mt-10 overflow-hidden bg-blue-50/60 text-center">
-                <div className="hidden grid-cols-[1.05fr_1fr_0.8fr_1fr] gap-4 px-5 py-3 text-xs font-bold uppercase tracking-wide text-slate-500 md:grid">
+              <div className="mt-10 overflow-hidden rounded-xl border border-slate-200 bg-white text-left">
+                <div className="hidden grid-cols-[1.2fr_1fr_1fr_1fr] gap-4 border-b border-slate-200 bg-blue-50/60 px-6 py-3.5 text-sm font-bold uppercase tracking-wide text-slate-700 md:grid">
                   <span>Date</span><span>Prediction</span><span>Confidence</span><span>Final outcome</span>
                 </div>
-                <div className="space-y-2 p-2">
+                <ul className="divide-y divide-slate-100">
                   {predictionHistory.map((entry) => (
-                    <article key={entry.date} className="grid gap-3 bg-white/90 px-6 py-5 md:grid-cols-[1.05fr_1fr_0.8fr_1fr] md:items-center md:gap-4">
-                      <div><span className="text-xs font-bold uppercase tracking-wide text-slate-600 md:hidden">Date</span><p className="font-bold text-ink">{entry.date}</p></div>
-                      <div><span className="text-xs font-bold uppercase tracking-wide text-slate-600 md:hidden">Prediction</span><p className="font-semibold text-slate-700">{entry.prediction}</p></div>
-                      <div><span className="text-xs font-bold uppercase tracking-wide text-slate-600 md:hidden">Confidence</span><p className="text-sm font-semibold text-slate-600">{entry.confidence}%</p></div>
-                      <div><span className="text-xs font-bold uppercase tracking-wide text-slate-600 md:hidden">Final outcome</span><p className="font-bold text-emerald-700">{entry.outcome}</p></div>
-                    </article>
+                    <li key={entry.date} className="grid gap-3 px-6 py-5 md:grid-cols-[1.2fr_1fr_1fr_1fr] md:items-center md:gap-4">
+                      <div><span className="text-xs font-bold uppercase tracking-wide text-slate-600 md:hidden">Date</span><p className="text-base font-bold text-ink">{entry.date}</p></div>
+                      <div><span className="text-xs font-bold uppercase tracking-wide text-slate-600 md:hidden">Prediction</span><OutcomePill label={entry.prediction} /></div>
+                      <div>
+                        <span className="text-xs font-bold uppercase tracking-wide text-slate-600 md:hidden">Confidence</span>
+                        <div className="flex items-center gap-3"><span className="w-10 text-base font-bold text-ink">{entry.confidence}%</span><span aria-hidden="true" className="h-2 w-24 rounded-full bg-slate-100"><span className="block h-full rounded-full bg-bay" style={{ width: `${entry.confidence}%` }} /></span></div>
+                      </div>
+                      <div><span className="text-xs font-bold uppercase tracking-wide text-slate-600 md:hidden">Final outcome</span><OutcomePill label={entry.outcome} /></div>
+                    </li>
                   ))}
-                </div>
+                </ul>
               </div>
             </div>
           </section>
@@ -201,7 +207,39 @@ export default async function PredictionsPage({ searchParams }: { searchParams: 
 }
 
 function ScoreBar({ label, score, note }: { label: string; score: number; note: string }) {
-  return <div><div className="flex items-end justify-between gap-4"><div><p className="text-lg font-black text-ink">{label}</p><p className="mt-1 text-sm font-semibold text-slate-500">{note}</p></div><strong className="shrink-0 text-3xl text-ink">{score}<span className="text-sm font-medium"> / 100</span></strong></div><div aria-hidden="true" className="mt-4 h-2 bg-slate-100"><div className="prediction-score-fill h-full bg-bay" style={{ width: `${Math.min(100, Math.max(score, 0))}%` }} /></div></div>;
+  const fill = score >= 60 ? "bg-red-500" : score >= 35 ? "bg-yellow-500" : "bg-bay";
+  return (
+    <div>
+      <div className="flex items-end justify-between gap-4">
+        <div><p className="text-lg font-black text-ink">{label}</p><p className="mt-0.5 text-sm font-semibold text-slate-600">{note}</p></div>
+        <strong className="shrink-0 text-3xl text-ink">{score}<span className="text-sm font-medium text-slate-600"> / 100</span></strong>
+      </div>
+      <div aria-hidden="true" className="mt-3 h-3 overflow-hidden rounded-full bg-slate-100"><div className={`prediction-score-fill h-full rounded-full ${fill}`} style={{ width: `${Math.min(100, Math.max(score, 0))}%` }} /></div>
+    </div>
+  );
+}
+
+function RiskScale({ score }: { score: number }) {
+  const position = Math.min(100, Math.max(score, 0));
+  return (
+    <div className="mt-6">
+      <div aria-hidden="true" className="relative h-3 overflow-hidden rounded-full bg-gradient-to-r from-emerald-400 via-yellow-300 to-red-500">
+        <span className="absolute top-0 h-full w-1 -translate-x-1/2 bg-white shadow" style={{ left: `${position}%` }} />
+      </div>
+      <div className="mt-2 flex justify-between text-xs font-semibold text-blue-200"><span>Low</span><span>Medium</span><span>High</span></div>
+    </div>
+  );
+}
+
+const outcomeClasses: Record<string, string> = {
+  Closure: "bg-red-100 text-red-800",
+  Delay: "bg-yellow-100 text-yellow-900",
+  "Early Dismissal": "bg-orange-100 text-orange-900",
+  "Normal Operations": "bg-emerald-100 text-emerald-800"
+};
+
+function OutcomePill({ label }: { label: string }) {
+  return <span className={`inline-block rounded-full px-3 py-1 text-sm font-bold ${outcomeClasses[label] ?? "bg-slate-100 text-slate-800"}`}>{label}</span>;
 }
 
 function MethodStep({ label, title, children }: { label: string; title: string; children: React.ReactNode }) {
