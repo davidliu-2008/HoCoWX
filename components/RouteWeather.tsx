@@ -11,6 +11,7 @@ type Segment = { path: Point[]; time: string; forecast: string | null; message: 
 type Result = { minutes: number; segments: Segment[]; provider?: "openrouteservice" };
 const colors = { normal: "#176946", wet: "#2159ba", caution: "#a74b05", unknown: "#626c79" };
 const forecastLabels = { normal: "No hazard identified", wet: "Wet roads possible", caution: "Travel impacts possible", unknown: "Forecast unavailable" };
+const hasGap = (segment: Segment) => segment.incomplete || segment.level === "unknown";
 const mapPoint = ([lon, lat]: Point): Point => [lat, lon];
 const time = new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit", timeZone: "America/New_York" });
 const schoolLayer = "https://mdgeodata.md.gov/imap/rest/services/Education/MD_EducationFacilities/FeatureServer/5/query";
@@ -42,7 +43,7 @@ export function RouteWeather({ district }: { district: District }) {
   const locked = busy || locating;
   const primary = result?.segments.find(s => s.level === "caution") ??
     result?.segments.find(s => s.level === "wet") ?? result?.segments.find(s => s.level === "unknown") ?? result?.segments[0];
-  const incomplete = result?.segments.some(s => s.incomplete || s.level === "unknown");
+  const incomplete = result?.segments.some(hasGap);
   const action = busy ? "Checking your route..." : !start ? "Tap map to set start" : !destination ? "Choose a destination" :
     later && !departure ? "Choose a departure time" : result ? "Refresh route weather" : "Check route weather";
 
@@ -170,7 +171,8 @@ export function RouteWeather({ district }: { district: District }) {
       result?.segments.forEach((segment, i) => {
         const detail = document.createElement("div");
         detail.textContent = `Stretch ${i + 1} · Around ${time.format(new Date(segment.time))} ET. ${segment.message}${segment.forecast ? " " + simpleForecast(segment.forecast) + "." : ""}`;
-        L.polyline(segment.path.map(mapPoint), { color: colors[segment.level], weight: 7, dashArray: segment.level === "unknown" ? "7 7" : undefined }).bindPopup(detail).addTo(group);
+        if (segment.incomplete && segment.level !== "unknown") detail.textContent += " Partial forecast.";
+        L.polyline(segment.path.map(mapPoint), { color: colors[segment.level], weight: 7, dashArray: hasGap(segment) ? "7 7" : undefined }).bindPopup(detail).addTo(group);
       });
       [start, destination].forEach((pin, i) => pin && L.marker(mapPoint(pin), {
         zIndexOffset: 1000, interactive: false, keyboard: false,
@@ -181,6 +183,11 @@ export function RouteWeather({ district }: { district: District }) {
       }).addTo(group));
       if (!result && start && destination) {
         map.current?.fitBounds([mapPoint(start), mapPoint(destination)], { padding: [32, 32], maxZoom: 15, animate: false });
+      } else if (!start && destination) {
+        // Keep the school visible above the attribution and clear of the zoom buttons.
+        map.current?.panInside(mapPoint(destination), {
+          paddingTopLeft: [72, 24], paddingBottomRight: [24, 44], animate: false
+        });
       }
       if (result) map.current?.fitBounds(L.latLngBounds(result.segments.flatMap((segment) => segment.path.map(mapPoint))), { padding: [28, 28], maxZoom: 16, animate: false });
     });
@@ -286,7 +293,7 @@ export function RouteWeather({ district }: { district: District }) {
               {primary.level === "normal" ? "No major weather impacts expected" : primary.level === "unknown" ? "Forecast incomplete" : simpleForecast(primary.forecast)}
             </h3>
             {primary.level !== "normal" && primary.level !== "unknown" && <p className="mt-1 text-sm text-ink">{primary.message}</p>}
-            {incomplete && <p className="mt-1 text-sm font-semibold text-ink">Some parts of your route have no forecast.</p>}
+            {incomplete && <p className="mt-1 text-sm font-semibold text-ink">Forecast data is missing along dashed sections.</p>}
             <p className="mt-2 text-xs text-slate-600">Forecast only, not live road or traffic conditions.</p>
           </div>
         )}
@@ -308,6 +315,7 @@ export function RouteWeather({ district }: { district: District }) {
               {result.segments.map((segment, i) => <li key={i} className="rounded-md border border-slate-200 p-3 text-sm">
                 <p className="font-bold" style={{ color: colors[segment.level] }}>{time.format(new Date(segment.time))} ET · {segment.forecast ? simpleForecast(segment.forecast) : forecastLabels.unknown}</p>
                 <p className="mt-1 text-ink">{segment.message}</p>
+                {segment.incomplete && segment.level !== "unknown" && <p className="mt-1 text-slate-600">Partial forecast</p>}
               </li>)}
             </ol>
           </details>

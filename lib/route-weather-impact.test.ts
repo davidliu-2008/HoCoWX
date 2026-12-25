@@ -30,6 +30,14 @@ test("missing coverage is not labeled clear", () => {
   assert.equal(routeWeatherImpact(mostRelevantRouteSample([{ forecast: "Sunny" }, { forecast: null }]).forecast).level, "unknown");
 });
 
+test("an incomplete stretch keeps the rain forecast and its time in either order", () => {
+  const rain = { forecast: "Rain Likely", time: "07:20" };
+  const missing = { forecast: null, time: "07:25" };
+  assert.equal(mostRelevantRouteSample([rain, missing]), rain);
+  assert.equal(mostRelevantRouteSample([missing, rain]), rain);
+  assert.equal(mostRelevantRouteSample([rain, { forecast: "Fog", time: "07:25" }]).forecast, "Fog");
+});
+
 test("uses uneven driving times only for aligned, valid route edge data", () => {
   assert.deepEqual(cumulativeDriveTimes(3, [10, 50, 20]), [0, 10, 60, 80]);
   assert.equal(cumulativeDriveTimes(2, [10]), null);

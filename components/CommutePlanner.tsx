@@ -44,6 +44,7 @@ export function CommutePlanner({ districts, initialCounty, routeWeatherEnabled }
   const wind = windWords(data?.windSpeed ?? null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [retryCount, setRetryCount] = useState(0);
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
@@ -60,7 +61,7 @@ export function CommutePlanner({ districts, initialCounty, routeWeatherEnabled }
     setReady(true);
   }, [districts, initialCounty]);
 
-  const load = useCallback(async (signal?: AbortSignal) => {
+  const load = useCallback(async (signal: AbortSignal) => {
     setLoading(true);
     setError(null);
     try {
@@ -68,11 +69,11 @@ export function CommutePlanner({ districts, initialCounty, routeWeatherEnabled }
       const response = await fetch(`/api/county-commute?county=${encodeURIComponent(county)}&window=${window}`, { signal });
       const result = await response.json();
       if (!response.ok) throw new Error(result.detail ?? result.error ?? "Commute data could not be loaded.");
-      if (!signal?.aborted) setData(result);
+      if (!signal.aborted) setData(result);
     } catch (caught) {
-      if (!signal?.aborted) setError(caught instanceof Error ? caught.message : "Commute data could not be loaded.");
+      if (!signal.aborted) setError(caught instanceof Error ? caught.message : "Commute data could not be loaded.");
     } finally {
-      if (!signal?.aborted) setLoading(false);
+      if (!signal.aborted) setLoading(false);
     }
   }, [county, window]);
 
@@ -81,7 +82,7 @@ export function CommutePlanner({ districts, initialCounty, routeWeatherEnabled }
     const controller = new AbortController();
     void load(controller.signal);
     return () => controller.abort();
-  }, [load, ready]);
+  }, [load, ready, retryCount]);
 
   function changeCounty(nextCounty: string) {
     setCounty(nextCounty);
@@ -122,7 +123,7 @@ export function CommutePlanner({ districts, initialCounty, routeWeatherEnabled }
       {loading ? (
         <div role="status" className="flex min-h-72 items-center justify-center rounded-lg bg-white"><LoaderCircle aria-hidden="true" className="h-7 w-7 animate-spin text-bay" /><span className="ml-3 font-semibold text-slate-600">Loading your commute outlook…</span></div>
       ) : error ? (
-        <div role="alert" className="rounded-lg bg-red-50 p-5 text-red-800"><p className="font-bold">Commute outlook unavailable</p><p className="mt-2 text-sm">{error}</p><button type="button" onClick={() => void load()} className="mt-4 min-h-11 font-bold underline">Try again</button></div>
+        <div role="alert" className="rounded-lg bg-red-50 p-5 text-red-800"><p className="font-bold">Commute outlook unavailable</p><p className="mt-2 text-sm">{error}</p><button type="button" onClick={() => setRetryCount(count => count + 1)} className="mt-4 min-h-11 font-bold underline">Try again</button></div>
       ) : data ? (
         <section className="overflow-hidden rounded-lg bg-navy text-white shadow-panel" aria-live="polite">
           <div className="grid lg:grid-cols-[0.72fr_1.28fr]">

@@ -20,7 +20,8 @@ export function routeWeatherImpact(forecast: string | null) {
 }
 
 export function mostRelevantRouteSample<T extends { forecast: string | null }>(samples: T[]) {
-  const priority = { normal: 0, wet: 1, unknown: 2, caution: 3 };
+  // Missing coverage rules out an all-clear, but must not mask a known impact.
+  const priority = { normal: 0, unknown: 1, wet: 2, caution: 3 };
   return samples.reduce((best, sample) =>
     priority[routeWeatherImpact(sample.forecast).level] > priority[routeWeatherImpact(best.forecast).level] ? sample : best
   );
